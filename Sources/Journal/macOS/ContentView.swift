@@ -25,6 +25,7 @@ struct ContentView: View {
             Rectangle().fill(rule).frame(width: hairline)
             VStack(spacing: 12) {
                 if store.folderProblem { folderBanner }
+                if store.cloudProblem { cloudBanner }
                 Group {
                     switch store.selection {
                     case .tracker: TrackerPage(store: store)
@@ -51,6 +52,14 @@ struct ContentView: View {
                 }
             }
         }
+    }
+
+    private var cloudBanner: some View {
+        Text(L10n.t(.syncNoAccount)).font(sans(12)).foregroundStyle(paperColor)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(ink)
     }
 
     private var folderBanner: some View {

@@ -68,6 +68,7 @@ Your notes are yours. They are saved as plain Markdown files in a folder you cho
 Journaling Plus, optional one-time purchases (no subscription):
 • Reminders & daily questions: a gentle reminder at the time you choose, and a question on today's empty page
 • App lock: unlock the app with Face ID, Touch ID or your password
+• Sync with iCloud: the same notes on your Mac, iPhone and iPad, kept as plain files in iCloud Drive
 ```
 
 **FR**
@@ -93,6 +94,7 @@ Vos notes vous appartiennent. Elles sont enregistrées en fichiers Markdown dans
 Journaling Plus, des achats uniques facultatifs (sans abonnement) :
 • Rappels et questions du jour : un rappel à l'heure de votre choix, et une question sur la page du jour encore vide
 • Verrouillage de l'app : déverrouillez l'app avec Face ID, Touch ID ou votre code
+• Synchronisation iCloud : les mêmes notes sur votre Mac, iPhone et iPad, en fichiers simples dans iCloud Drive
 ```
 
 ### Keywords (100, comma-separated, no spaces needed)
@@ -136,7 +138,7 @@ Settings (⌘,) let you choose the language, Day or Night appearance, and the no
 
 Useful shortcuts: ⌘N new note, ⌘B/⌘I/⌘U bold/italic/underline, ⌘0 tracker, ⌘E export as PDF, ⌘, settings (font, day / night, language, notes folder, Journaling Plus).
 
-In-app purchases: Journaling Plus (Settings → bottom) sells two one-time extras, "Reminders & daily questions" and "App lock". Writing and every other feature are free. The lock hides the app behind Face ID, Touch ID or the device password; it does not encrypt the files. Purchases can be restored from the same screen.
+In-app purchases: Journaling Plus (Settings → bottom) sells three one-time extras, "Sync with iCloud", "Reminders & daily questions" and "App lock". Sync moves the notes to the app's iCloud Drive folder (iCloud Drive › Journaling); test it with an Apple Account signed in to iCloud with iCloud Drive on. Writing and every other feature are free. The lock hides the app behind Face ID, Touch ID or the device password; it does not encrypt the files. Purchases can be restored from the same screen.
 ```
 
 ### Version release
@@ -158,7 +160,7 @@ App → **Monetization → In-App Purchases → +**, type **Non-Consumable**. Th
 |---|---|---|---|
 | Reminders | `com.dianedelallee.journaling.reminders` | CHF 2 | Yes |
 | Lock | `com.dianedelallee.journaling.lock` | CHF 2 | Yes |
-| Sync | `com.dianedelallee.journaling.sync` | CHF 5 | **No**: only once iCloud sync works in a build. Apple rejects purchases for features that don't work yet, so don't create it before then. |
+| Sync | `com.dianedelallee.journaling.sync` | CHF 5 | Yes (tested on Mac + iPhone). |
 
 For each product, set the price in Switzerland (CHF); App Store Connect fills in the other countries. Then add:
 
@@ -168,6 +170,8 @@ For each product, set the price in Switzerland (CHF); App Store Connect fills in
 | Reminders, description (55) | A daily reminder and a question to start writing. | Un rappel par jour et une question pour écrire. |
 | Lock, display name | App lock | Verrouillage de l’app |
 | Lock, description | Lock the app with Face ID, Touch ID or your passcode. | Verrouillez l’app avec Face ID, Touch ID ou votre code. |
+| Sync, display name | Sync with iCloud | Synchronisation iCloud |
+| Sync, description | Your notes on Mac, iPhone and iPad, synced by iCloud. | Vos notes sur Mac, iPhone et iPad, via iCloud. |
 
 - **Family Sharing:** your choice, per product. Turning it on is a nice gesture and can't be undone.
 - **Review screenshot** (required for each product): a screenshot of Settings showing Journaling Plus. Take it from the app, or use `docs/images/plus.jpg`.
@@ -175,7 +179,7 @@ For each product, set the price in Switzerland (CHF); App Store Connect fills in
 
 ### Submit them with the app
 
-The first in-app purchases must be submitted **with a version**: on the version page, section *In-App Purchases*, select both products before *Add for Review*.
+The first in-app purchases must be submitted **with a version**: on the version page, section *In-App Purchases*, select the products (Sync, Reminders, Lock) before *Add for Review*.
 
 ### App Privacy
 
@@ -208,7 +212,7 @@ The iOS app is the `Journal iOS` target in the same project, with the same bundl
 3. Screenshots, in `appstore/screenshots-ios/`:
    - iPhone 6.9" (1320 × 2868): `iphone/en` and `iphone/fr`, in order 1 → 5.
    - iPad 13" (2064 × 2752): `ipad/en` and `ipad/fr`, in order 1 → 5.
-4. In-app purchases: nothing to create, the products already belong to the app. Attach only Reminders and Lock to the first iOS version. Keep Sync unsubmitted until sync works in a build: Apple rejects a purchase that unlocks nothing.
+4. In-app purchases: nothing to create, the products already belong to the app. Attach all three (Sync, Reminders, Lock) to the first iOS version, like on the Mac.
 5. App Privacy: unchanged (no data collected).
 6. Build: in Xcode, pick the `Journal iOS` scheme and **Any iOS Device (arm64)**, set your Team under target Journal iOS → Signing & Capabilities, then Product → Archive → Distribute App → App Store Connect → Upload.
 7. Review notes: add "Notes are stored in the app's Documents folder. The lock uses Face ID or the device passcode."

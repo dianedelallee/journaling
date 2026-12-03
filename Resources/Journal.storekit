@@ -1,18 +1,30 @@
 {
   "appPolicies" : {
     "eula" : "",
-    "policies" : [ ]
+    "policies" : [
+
+    ]
   },
   "identifier" : "6E1B7C2A",
-  "nonRenewingSubscriptions" : [ ],
+  "nonRenewingSubscriptions" : [
+
+  ],
   "products" : [
     {
       "displayPrice" : "2.0",
       "familyShareable" : true,
       "internalID" : "6743910001",
       "localizations" : [
-        { "description" : "A daily reminder and a question to start writing.", "displayName" : "Reminders & daily questions", "locale" : "en_US" },
-        { "description" : "Un rappel quotidien et une question pour commencer à écrire.", "displayName" : "Rappels et questions du jour", "locale" : "fr_FR" }
+        {
+          "description" : "A daily reminder and a question to start writing.",
+          "displayName" : "Reminders & daily questions",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "Un rappel quotidien et une question pour commencer à écrire.",
+          "displayName" : "Rappels et questions du jour",
+          "locale" : "fr"
+        }
       ],
       "productID" : "com.dianedelallee.journaling.reminders",
       "referenceName" : "Reminders",
@@ -23,8 +35,16 @@
       "familyShareable" : true,
       "internalID" : "6743910002",
       "localizations" : [
-        { "description" : "Lock the app with Face ID, Touch ID or your passcode.", "displayName" : "App lock", "locale" : "en_US" },
-        { "description" : "Verrouillez l’app avec Face ID, Touch ID ou votre code.", "displayName" : "Verrouillage de l’app", "locale" : "fr_FR" }
+        {
+          "description" : "Lock the app with Face ID, Touch ID or your passcode.",
+          "displayName" : "App lock",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "Verrouillez l’app avec Face ID, Touch ID ou votre code.",
+          "displayName" : "Verrouillage de l’app",
+          "locale" : "fr"
+        }
       ],
       "productID" : "com.dianedelallee.journaling.lock",
       "referenceName" : "Lock",
@@ -35,8 +55,16 @@
       "familyShareable" : true,
       "internalID" : "6743910003",
       "localizations" : [
-        { "description" : "Your journal on iPhone, iPad and Mac, synced with iCloud.", "displayName" : "iPhone & iPad sync", "locale" : "en_US" },
-        { "description" : "Votre journal sur iPhone, iPad et Mac, synchronisé avec iCloud.", "displayName" : "Synchro iPhone et iPad", "locale" : "fr_FR" }
+        {
+          "description" : "Your notes on Mac, iPhone and iPad, synced with iCloud.",
+          "displayName" : "Sync with iCloud",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "Vos notes sur Mac, iPhone et iPad, synchronisées par iCloud.",
+          "displayName" : "Synchronisation iCloud",
+          "locale" : "fr"
+        }
       ],
       "productID" : "com.dianedelallee.journaling.sync",
       "referenceName" : "Sync",
@@ -44,11 +72,30 @@
     }
   ],
   "settings" : {
+    "_askToBuyEnabled" : false,
+    "_billingGracePeriodEnabled" : false,
+    "_billingIssuesEnabled" : false,
+    "_disableDialogs" : false,
     "_failTransactionsEnabled" : false,
-    "_locale" : "fr_CH",
+    "_locale" : "fr",
+    "_renewalBillingIssuesEnabled" : false,
     "_storefront" : "CHE",
-    "_storeKitErrors" : [ ]
+    "_storeKitErrors" : [
+
+    ],
+    "_timeRate" : 0
   },
-  "subscriptionGroups" : [ ],
-  "version" : { "major" : 4, "minor" : 0 }
+  "subscriptionBundleGroups" : [
+
+  ],
+  "subscriptionGroups" : [
+
+  ],
+  "subscriptionSuiteGroups" : [
+
+  ],
+  "version" : {
+    "major" : 6,
+    "minor" : 3
+  }
 }

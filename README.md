@@ -14,7 +14,7 @@ A tiny app for daily journaling on Mac, iPhone and iPad, inspired by the Midori 
 - Live character and word count.
 - Day mode (cream paper) and night mode (black paper, cream ink): choose in Settings or follow the system.
 - Three fonts for notes: modern (Helvetica Neue), handwriting (Noteworthy) or typewriter (American Typewriter).
-- Journaling Plus, optional one-time in-app purchases: daily reminder with a question of the day (shown on today's empty page), and an app lock (Face ID, Touch ID or password). Products are defined in `Resources/Journal.storekit` for local testing.
+- Journaling Plus, optional one-time in-app purchases: daily reminder with a question of the day (shown on today's empty page), an app lock (Face ID, Touch ID or password), and sync with iCloud (the notes move to the app's iCloud Drive folder, *iCloud Drive › Journaling*; see `Shared/CloudSync.swift`). Products are defined in `Resources/Journal.storekit` for local testing.
 - Interface in English, French, German, Italian, Spanish, Portuguese, Japanese and Chinese (Settings, ⌘,).
 
 ## Build

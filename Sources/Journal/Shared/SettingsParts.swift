@@ -127,3 +127,26 @@ struct PlusCard<Extra: View>: View {
         .overlay(Rectangle().stroke(rule, lineWidth: hairline))
     }
 }
+
+/// Journaling Plus sync: buy, then turn on to move the notes to iCloud Drive (copied, never moved).
+struct SyncCard: View {
+    @ObservedObject var purchases: Purchases
+    @ObservedObject var sync = CloudSync.shared
+
+    var body: some View {
+        PlusCard(feature: .sync, icon: "icloud", title: L10n.t(.syncTitle), info: L10n.t(.syncInfo),
+                 purchases: purchases,
+                 isOn: Binding(get: { sync.enabled }, set: { on in Task { await sync.setEnabled(on) } }),
+                 canTurnOn: !sync.working) {
+            if sync.working {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text(L10n.t(.syncWorking)).font(sans(11)).foregroundStyle(ink.opacity(0.7))
+                }
+            }
+            if let message = sync.message {
+                Text(message).font(sans(11)).foregroundStyle(ink.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}

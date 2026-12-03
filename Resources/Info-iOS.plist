@@ -12,5 +12,14 @@
 	<string>Face ID unlocks your journal when the app lock is on.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>© 2026 Diane Delallée</string>
+  <key>NSUbiquitousContainers</key>
+  <dict>
+    <key>iCloud.com.dianedelallee.journaling</key>
+    <dict>
+      <key>NSUbiquitousContainerIsDocumentScopePublic</key><true/>
+      <key>NSUbiquitousContainerName</key><string>Journaling</string>
+      <key>NSUbiquitousContainerSupportedFolderLevels</key><string>None</string>
+    </dict>
+  </dict>
 </dict>
 </plist>

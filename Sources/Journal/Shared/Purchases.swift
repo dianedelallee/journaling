@@ -11,8 +11,7 @@ enum PlusFeature: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var productID: String { "com.dianedelallee.journaling.\(rawValue)" }
 
-    /// Only what works today is sold; sync arrives with the iPhone and iPad app.
-    static let onSale: [PlusFeature] = [.reminders, .lock]
+    static let onSale: [PlusFeature] = [.sync, .reminders, .lock]
 
     init?(productID: String) {
         guard let feature = PlusFeature.allCases.first(where: { $0.productID == productID }) else { return nil }

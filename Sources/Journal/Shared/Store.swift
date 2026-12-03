@@ -31,6 +31,14 @@ final class Store: ObservableObject {
     @Published private(set) var folder: URL?
     /// Set when a save fails (folder moved, access lost); the unsaved text is kept until a folder is picked again.
     @Published private(set) var folderProblem = false
+    /// True while the notes live in the iCloud Drive folder (Journaling Plus sync).
+    @Published private(set) var inCloud = false
+    /// Sync is on but iCloud can't be reached (signed out): nothing is written anywhere until it's back.
+    @Published private(set) var cloudProblem = false
+    /// Notes are being copied to or from iCloud: what is typed meanwhile is saved in the new folder.
+    @Published private(set) var syncBusy = false
+    /// Editing stops, and the text on screen stays, while the folder can't be written.
+    var blocked: Bool { folderProblem || cloudProblem || syncBusy }
 
     @Published private(set) var selection: Selection = .page(1)
     @Published private(set) var day: Date = Store.today
@@ -66,6 +74,8 @@ final class Store: ObservableObject {
     private(set) var body = NSAttributedString()
 
     private var page = 1
+    /// The open page as last read from or written to disk, to tell another device's edit from our own save.
+    private var shownOnDisk: String?
     private var loading = false
     private var dirty = false
     private var saveTask: Task<Void, Never>?
@@ -133,7 +143,14 @@ final class Store: ObservableObject {
         L10n.current = language
         Theme.writingFont = writingFont
         Store.shared = self
-        folder = Store.resolveFolder()
+        if CloudSync.wasEnabled {
+            // Never fall back to the local folder while sync is on: CloudSync confirms or reports a problem.
+            folder = CloudSync.lastFolder
+            inCloud = true
+            cloudProblem = folder == nil
+        } else {
+            folder = Store.resolveFolder()
+        }
         if folder != nil {
             scanIndex()
             openDay(Store.today)
@@ -155,7 +172,7 @@ final class Store: ObservableObject {
     // MARK: Navigation
 
     func openDay(_ date: Date, page target: Int? = nil) {
-        guard !folderProblem else { return }  // keep unsaved text on screen until the folder is back
+        guard !blocked else { return }  // keep unsaved text on screen until the folder is back
         save()
         day = Calendar.current.startOfDay(for: date)
         let found = existingPages(of: day)
@@ -166,12 +183,14 @@ final class Store: ObservableObject {
     func open(_ note: NoteInfo) { openDay(note.date, page: note.page) }
 
     func openPage(_ number: Int) {
-        guard !folderProblem else { return }
+        guard !blocked else { return }
         save()
         loading = true
         defer { loading = false }
         page = number
-        let entry = readEntry(day, number) ?? Store.blankEntry(page: number)
+        let stored = readEntry(day, number)
+        shownOnDisk = stored?.serialized
+        let entry = stored ?? Store.blankEntry(page: number)
         tag1 = entry.tag1
         tag2 = entry.tag2
         body = Markup.parse(entry.body)
@@ -182,20 +201,20 @@ final class Store: ObservableObject {
     }
 
     func showTracker() {
-        guard !folderProblem else { return }
+        guard !blocked else { return }
         save()
         selection = .tracker
     }
 
     func showTag(_ tag: String) {
-        guard !folderProblem else { return }
+        guard !blocked else { return }
         save()
         selection = .tag(tag)
     }
 
     /// Adds a blank page to the day shown and opens it.
     func addPage() {
-        guard folder != nil, !folderProblem else { return }
+        guard folder != nil, !blocked else { return }
         save()
         // Persist the pages shown so far so numbering stays stable on disk.
         for number in pages where readEntry(day, number) == nil {
@@ -257,7 +276,7 @@ final class Store: ObservableObject {
 
     func save() {
         saveTask?.cancel()
-        guard dirty, folder != nil, !folderProblem else { return }
+        guard dirty, folder != nil, !blocked else { return }
         dirty = false
         let entry = Entry(tag1: tag1, tag2: tag2, body: Markup.serialize(body))
         // Don't create files for pages where nothing was written.
@@ -280,14 +299,15 @@ final class Store: ObservableObject {
         let url = fileURL(day, number)
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try entry.serialized.write(to: url, atomically: true, encoding: .utf8)
+            try Store.writeText(entry.serialized, to: url, coordinated: inCloud)
+            if day == self.day && number == page { shownOnDisk = entry.serialized }
             let key = Store.keyFormatter.string(from: day)
             index[Store.indexKey(key, number)] = entry.info(key: key, page: number)
         } catch {
             NSLog("Journal: failed to save \(url.path): \(error)")
             // Keep the text in memory and ask for the folder again rather than dropping it.
             dirty = true
-            folderProblem = true
+            if inCloud { cloudProblem = true } else { folderProblem = true }
         }
     }
 
@@ -349,7 +369,7 @@ final class Store: ObservableObject {
     }
 
     /// True when a save failed and the text on screen exists nowhere else.
-    var hasUnsavedText: Bool { folderProblem && dirty }
+    var hasUnsavedText: Bool { blocked && dirty }
 
     // MARK: PDF export
 
@@ -360,7 +380,7 @@ final class Store: ObservableObject {
     }
 
     private func readEntry(_ day: Date, _ number: Int) -> Entry? {
-        guard var entry = (try? String(contentsOf: fileURL(day, number), encoding: .utf8)).map(Entry.parse) else { return nil }
+        guard var entry = Store.readText(fileURL(day, number), coordinated: inCloud).map(Entry.parse) else { return nil }
         // The day's first page is the Daily life page unless it was given its own tags.
         if number == 1 && entry.tags.isEmpty { entry.tag1 = Store.dailyLife }
         return entry
@@ -375,15 +395,27 @@ final class Store: ObservableObject {
     private func journalFiles() -> [(key: String, page: Int)] {
         guard let folder else { return [] }
         let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
-        return names.compactMap { name in
-            guard name.hasSuffix(".md") else { return nil }
-            let stem = String(name.dropLast(3))
-            let key = String(stem.prefix(10))
-            guard Store.keyFormatter.date(from: key) != nil else { return nil }
-            if stem.count == 10 { return (key, 1) }
-            guard stem.dropFirst(10).first == "-", let n = Int(stem.dropFirst(11)), n > 1 else { return nil }
-            return (key, n)
-        }
+        return Array(Set(names.compactMap(Store.parseName))).map { (key: $0.key, page: $0.page) }
+    }
+
+    struct NoteName: Hashable {
+        let key: String
+        let page: Int
+        var fileName: String { page == 1 ? "\(key).md" : "\(key)-\(page).md" }
+    }
+
+    /// `2026-12-03.md` → page 1, `2026-12-03-2.md` → page 2. iCloud placeholders
+    /// (`.2026-12-03.md.icloud`, not downloaded yet) count as the note they stand for.
+    nonisolated static func parseName(_ raw: String) -> NoteName? {
+        var name = raw
+        if name.hasPrefix("."), name.hasSuffix(".icloud") { name = String(name.dropFirst().dropLast(7)) }
+        guard name.hasSuffix(".md") else { return nil }
+        let stem = String(name.dropLast(3))
+        let key = String(stem.prefix(10))
+        guard key.count == 10, Store.keyFormatter.date(from: key) != nil else { return nil }
+        if stem.count == 10 { return NoteName(key: key, page: 1) }
+        guard stem.dropFirst(10).first == "-", let n = Int(stem.dropFirst(11)), n > 1 else { return nil }
+        return NoteName(key: key, page: n)
     }
 
     private func existingPages(of day: Date) -> [Int] {
@@ -394,10 +426,106 @@ final class Store: ObservableObject {
     private func scanIndex() {
         var result: [String: NoteInfo] = [:]
         for file in journalFiles() {
-            guard let date = Store.keyFormatter.date(from: file.key), let entry = readEntry(date, file.page) else { continue }
+            guard let date = Store.keyFormatter.date(from: file.key) else { continue }
+            // In iCloud, notes not downloaded yet are fetched in the background and indexed when they arrive.
+            if inCloud, !Store.isDownloaded(fileURL(date, file.page)) {
+                try? FileManager.default.startDownloadingUbiquitousItem(at: fileURL(date, file.page))
+                continue
+            }
+            guard let entry = readEntry(date, file.page) else { continue }
             result[Store.indexKey(file.key, file.page)] = entry.info(key: file.key, page: file.page)
         }
         index = result
+    }
+}
+
+// MARK: - iCloud folder
+
+extension Store {
+    /// Moves the journal to another folder (iCloud on, iCloud off). The open page is saved first.
+    func switchFolder(_ url: URL, cloud: Bool) {
+        if !blocked { save() }
+        folder = url
+        inCloud = cloud
+        folderProblem = false
+        cloudProblem = false
+        syncBusy = false
+        save()  // pending text, if saving had been blocked
+        scanIndex()
+        openDay(day)
+    }
+
+    /// Holds writes while notes are copied between folders.
+    func beginSync() {
+        save()
+        syncBusy = true
+    }
+
+    /// Copying was cancelled: writing goes on in the same folder.
+    func endSync() {
+        guard syncBusy else { return }
+        syncBusy = false
+        save()
+    }
+
+    /// iCloud can't be reached while sync is on: stop writing, keep the text on screen.
+    func cloudLost() {
+        guard inCloud else { return }
+        save()
+        cloudProblem = true
+    }
+
+    /// Files changed in iCloud (another device, a download finished): refresh lists, and the open
+    /// page only when it changed on disk and has nothing unsaved, so typing is never interrupted.
+    func externalChange() {
+        guard folder != nil, !blocked else { return }
+        scanIndex()
+        let found = existingPages(of: day)
+        if !found.isEmpty { pages = Array(Set(found + pages)).sorted() }
+        guard case .page(let number) = selection, !dirty else { return }
+        let disk = readEntry(day, number)?.serialized
+        if disk != nil, disk != shownOnDisk { openPage(number) }
+    }
+
+    /// The local folder used when sync is off: Documents on iPhone and iPad, the chosen folder on the Mac.
+    static func localFolder() -> URL? { resolveFolder() }
+
+    nonisolated static func isDownloaded(_ url: URL) -> Bool {
+        guard let values = try? url.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey]),
+              let status = values.ubiquitousItemDownloadingStatus else { return FileManager.default.fileExists(atPath: url.path) }
+        return status == .current
+    }
+
+    /// Reads a note. In iCloud the read is coordinated, which also downloads it if needed.
+    nonisolated static func readText(_ url: URL, coordinated: Bool) -> String? {
+        guard coordinated else { return try? String(contentsOf: url, encoding: .utf8) }
+        var text: String?
+        var error: NSError?
+        NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &error) { url in
+            text = try? String(contentsOf: url, encoding: .utf8)
+        }
+        if let error { print("[Sync] read failed \(url.lastPathComponent):", error.localizedDescription) }
+        return text
+    }
+
+    /// Creates a note only if no file has that name yet (another device may have just added it).
+    nonisolated static func writeNewText(_ text: String, to url: URL) -> Bool {
+        var created = false
+        var error: NSError?
+        NSFileCoordinator().coordinate(writingItemAt: url, options: [], error: &error) { url in
+            created = (try? Data(text.utf8).write(to: url, options: .withoutOverwriting)) != nil
+        }
+        return created
+    }
+
+    nonisolated static func writeText(_ text: String, to url: URL, coordinated: Bool) throws {
+        guard coordinated else { return try text.write(to: url, atomically: true, encoding: .utf8) }
+        var coordinationError: NSError?
+        var writeError: Error?
+        NSFileCoordinator().coordinate(writingItemAt: url, options: .forReplacing, error: &coordinationError) { url in
+            do { try text.write(to: url, atomically: true, encoding: .utf8) } catch { writeError = error }
+        }
+        if let error = coordinationError ?? writeError { throw error }
     }
 }
 

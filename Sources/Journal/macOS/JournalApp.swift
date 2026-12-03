@@ -13,6 +13,7 @@ struct JournalApp: App {
                 .onAppear {
                     store.applyAppearance()
                     _ = Reminders.shared  // reschedules the daily reminder at launch
+                    CloudSync.shared.start(store: store)
                 }
                 .onChange(of: store.appearance) { store.applyAppearance() }
         }

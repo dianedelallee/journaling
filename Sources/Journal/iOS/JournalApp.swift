@@ -10,6 +10,7 @@ struct JournalApp: App {
                 .onAppear {
                     store.applyAppearance()
                     _ = Reminders.shared  // reschedules the daily reminder at launch
+                    CloudSync.shared.start(store: store)
                 }
                 .onChange(of: store.appearance) { store.applyAppearance() }
         }
@@ -103,7 +104,13 @@ struct RootView: View {
     }
 
     private var content: some View {
-        Group {
+        VStack(spacing: 8) {
+            if store.cloudProblem {
+                Text(L10n.t(.syncNoAccount)).font(sans(12)).foregroundStyle(paperColor)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(10)
+                    .background(ink)
+            }
             switch store.selection {
             case .tracker: TrackerPage(store: store)
             case .tag(let tag): TagPage(store: store, tag: tag)
@@ -148,12 +155,14 @@ struct RootView: View {
         }
     }
 
-    /// `JOURNAL_SCREEN=tracker|tag|settings|sidebar|edit|pdf` opens a screen directly (screenshots).
+    /// `JOURNAL_SCREEN=tracker|tag|settings|sidebar|edit|pdf|sync-on|sync-off` opens a screen directly (screenshots).
     private func openRequestedScreen() {
         switch ProcessInfo.processInfo.environment["JOURNAL_SCREEN"] {
         case "tracker": store.showTracker()
         case "tag": store.showTag(Store.dailyLife)
         case "settings": DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { model.showSettings = true }
+        case "sync-on": Task { await CloudSync.shared.setEnabled(true) }  // with JOURNAL_CLOUD_DIR, for tests
+        case "sync-off": Task { await CloudSync.shared.setEnabled(false) }
         case "sidebar": DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { model.showMenu = true }
         case "pdf":  // writes today's note and the tracker as PDFs into Library/Caches, to check the export
             let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]

@@ -36,13 +36,14 @@ struct SettingsSheet: View {
                             }
                             .labelsHidden()
                         }
-                        Text(L10n.t(.notesOnDevice)).font(sans(12)).foregroundStyle(ink.opacity(0.6))
+                        Text(store.inCloud ? L10n.t(.syncFolder) : L10n.t(.notesOnDevice)).font(sans(12)).foregroundStyle(ink.opacity(0.6))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     divider
                     section(L10n.t(.plusTitle)) {
                         Text(L10n.t(.plusSubtitle)).font(sans(12)).foregroundStyle(ink.opacity(0.6))
                         VStack(spacing: 10) {
+                            SyncCard(purchases: purchases)
                             PlusCard(feature: .reminders, icon: "bell", title: L10n.t(.remindersTitle),
                                      info: L10n.t(.remindersInfo), purchases: purchases,
                                      isOn: Binding(get: { reminders.enabled }, set: { reminders.setEnabled($0) })) {

@@ -40,13 +40,14 @@ struct SettingsView: View {
                         row(L10n.t(.notesFolder)) {
                             VStack(alignment: .leading, spacing: 8) {
                                 HStack(spacing: 8) {
-                                    Image(systemName: "folder").foregroundStyle(ink.opacity(0.6))
-                                    Text(store.folder.map { ($0.path as NSString).abbreviatingWithTildeInPath } ?? "—")
+                                    Image(systemName: store.inCloud ? "icloud" : "folder").foregroundStyle(ink.opacity(0.6))
+                                    Text(store.inCloud ? L10n.t(.syncFolder) : store.folder.map { ($0.path as NSString).abbreviatingWithTildeInPath } ?? "—")
                                         .font(sans(13)).foregroundStyle(ink)
                                         .lineLimit(1).truncationMode(.middle)
                                 }
                                 HStack(spacing: 8) {
                                     Button(L10n.t(.change)) { store.chooseFolder() }
+                                        .disabled(store.inCloud)  // sync decides the folder while it is on
                                     Button(L10n.t(.showInFinder)) { store.showFolderInFinder() }
                                         .disabled(store.folder == nil)
                                 }
@@ -59,6 +60,7 @@ struct SettingsView: View {
                         Text(L10n.t(.plusSubtitle)).font(sans(12)).foregroundStyle(ink.opacity(0.6))
                             .padding(.top, -4)
                         VStack(spacing: 10) {
+                            SyncCard(purchases: purchases)
                             PlusCard(feature: .reminders, icon: "bell", title: L10n.t(.remindersTitle),
                                      info: L10n.t(.remindersInfo), purchases: purchases,
                                      isOn: Binding(get: { reminders.enabled }, set: { reminders.setEnabled($0) })) {

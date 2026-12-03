@@ -17,5 +17,14 @@
   <key>NSHumanReadableCopyright</key><string>© 2026 Diane Delallée</string>
   <key>ITSAppUsesNonExemptEncryption</key><false/>
   <key>NSHighResolutionCapable</key><true/>
+  <key>NSUbiquitousContainers</key>
+  <dict>
+    <key>iCloud.com.dianedelallee.journaling</key>
+    <dict>
+      <key>NSUbiquitousContainerIsDocumentScopePublic</key><true/>
+      <key>NSUbiquitousContainerName</key><string>Journaling</string>
+      <key>NSUbiquitousContainerSupportedFolderLevels</key><string>None</string>
+    </dict>
+  </dict>
 </dict>
 </plist>
