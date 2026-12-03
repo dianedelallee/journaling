@@ -9,6 +9,8 @@ struct JournalApp: App {
         Window("Journal", id: "journal") {
             ContentView(store: store)
                 .frame(minWidth: 620, minHeight: 600)
+                .onAppear { store.applyAppearance() }
+                .onChange(of: store.appearance) { store.applyAppearance() }
         }
         .defaultSize(width: 760, height: 790)
         .windowStyle(.hiddenTitleBar)
@@ -48,31 +50,6 @@ struct JournalApp: App {
         Settings {
             SettingsView(store: store)
         }
-    }
-}
-
-struct SettingsView: View {
-    @ObservedObject var store: Store
-
-    var body: some View {
-        Form {
-            Picker(L10n.t(.language), selection: $store.language) {
-                ForEach(Language.allCases) { Text($0.nativeName).tag($0) }
-            }
-            LabeledContent(L10n.t(.notesFolder)) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(store.folder.map { ($0.path as NSString).abbreviatingWithTildeInPath } ?? "—")
-                        .lineLimit(1).truncationMode(.middle)
-                    HStack {
-                        Button(L10n.t(.change)) { store.chooseFolder() }
-                        Button(L10n.t(.showInFinder)) { store.showFolderInFinder() }
-                            .disabled(store.folder == nil)
-                    }
-                }
-            }
-        }
-        .padding(24)
-        .frame(width: 420)
     }
 }
 

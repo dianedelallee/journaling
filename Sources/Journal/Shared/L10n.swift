@@ -34,6 +34,7 @@ enum L10n {
         case dayWritten, daysWritten, charAverage, charsAverage, dayInARow, daysInARow
         case noteCount, notesCount
         case exportPDF
+        case appearance, appearanceSystem, appearanceLight, appearanceDark
         case notesFolder, chooseFolder, change, showInFinder, welcomeTitle, welcomeBody, saveFailed
     }
 
@@ -77,6 +78,10 @@ enum L10n {
         .notesCount: [.en: "notes", .fr: "notes", .de: "Notizen", .it: "note", .es: "notas", .pt: "notas", .ja: "件のノート", .zh: "条笔记"],
 
         .exportPDF: [.en: "Export as PDF…", .fr: "Exporter en PDF…", .de: "Als PDF exportieren…", .it: "Esporta come PDF…", .es: "Exportar como PDF…", .pt: "Exportar como PDF…", .ja: "PDFとして書き出す…", .zh: "导出为 PDF…"],
+        .appearance: [.en: "Appearance", .fr: "Apparence", .de: "Erscheinungsbild", .it: "Aspetto", .es: "Apariencia", .pt: "Aparência", .ja: "外観", .zh: "外观"],
+        .appearanceSystem: [.en: "System", .fr: "Système", .de: "System", .it: "Sistema", .es: "Sistema", .pt: "Sistema", .ja: "システム", .zh: "跟随系统"],
+        .appearanceLight: [.en: "Day", .fr: "Jour", .de: "Tag", .it: "Giorno", .es: "Día", .pt: "Dia", .ja: "ライト", .zh: "浅色"],
+        .appearanceDark: [.en: "Night", .fr: "Nuit", .de: "Nacht", .it: "Notte", .es: "Noche", .pt: "Noite", .ja: "ダーク", .zh: "深色"],
         .notesFolder: [.en: "Notes folder", .fr: "Dossier des notes", .de: "Notizordner", .it: "Cartella delle note", .es: "Carpeta de notas", .pt: "Pasta das notas", .ja: "ノートのフォルダ", .zh: "笔记文件夹"],
         .chooseFolder: [.en: "Choose folder…", .fr: "Choisir un dossier…", .de: "Ordner wählen…", .it: "Scegli cartella…", .es: "Elegir carpeta…", .pt: "Escolher pasta…", .ja: "フォルダを選択…", .zh: "选择文件夹…"],
         .change: [.en: "Change…", .fr: "Modifier…", .de: "Ändern…", .it: "Cambia…", .es: "Cambiar…", .pt: "Alterar…", .ja: "変更…", .zh: "更改…"],

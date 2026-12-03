@@ -1,18 +1,22 @@
+#if os(macOS)
 import AppKit
+#else
+import UIKit
+#endif
 import SwiftUI
 
 enum Theme {
-    static let paper = dynamic(light: NSColor(hex: 0xF6F1E4), dark: NSColor(hex: 0x000000))
-    static let ink = dynamic(light: NSColor(hex: 0x34302B), dark: NSColor(hex: 0xEFE7D4))
-    static let rule = dynamic(light: NSColor(hex: 0xC9BFAB), dark: NSColor(hex: 0xEFE7D4, alpha: 0.35))
-    static let dot = dynamic(light: NSColor(hex: 0xC2B8A3), dark: NSColor(hex: 0xEFE7D4, alpha: 0.28))
+    static let paper = PlatformColor.dynamic(light: PlatformColor(hex: 0xF6F1E4), dark: PlatformColor(hex: 0x000000))
+    static let ink = PlatformColor.dynamic(light: PlatformColor(hex: 0x34302B), dark: PlatformColor(hex: 0xEFE7D4))
+    static let rule = PlatformColor.dynamic(light: PlatformColor(hex: 0xC9BFAB), dark: PlatformColor(hex: 0xEFE7D4, alpha: 0.35))
+    static let dot = PlatformColor.dynamic(light: PlatformColor(hex: 0xC2B8A3), dark: PlatformColor(hex: 0xEFE7D4, alpha: 0.28))
 
     static let lineHeight: CGFloat = 24
     static let bodySize: CGFloat = 14
 
-    static func sans(_ size: CGFloat, bold: Bool = false) -> NSFont {
+    static func sans(_ size: CGFloat, bold: Bool = false) -> PlatformFont {
         let name = bold ? "HelveticaNeue-Bold" : "HelveticaNeue"
-        return NSFont(name: name, size: size) ?? NSFont.systemFont(ofSize: size, weight: bold ? .semibold : .regular)
+        return PlatformFont(name: name, size: size) ?? PlatformFont.systemFont(ofSize: size, weight: bold ? .semibold : .regular)
     }
 
     static func paragraph(lineHeight: CGFloat = lineHeight) -> NSParagraphStyle {
@@ -22,10 +26,10 @@ enum Theme {
         return style
     }
 
-    static func sans(_ size: CGFloat, bold: Bool = false, italic: Bool) -> NSFont {
+    static func sans(_ size: CGFloat, bold: Bool = false, italic: Bool) -> PlatformFont {
         guard italic else { return sans(size, bold: bold) }
         let name = bold ? "HelveticaNeue-BoldItalic" : "HelveticaNeue-Italic"
-        return NSFont(name: name, size: size) ?? NSFontManager.shared.convert(sans(size, bold: bold), toHaveTrait: .italicFontMask)
+        return PlatformFont(name: name, size: size) ?? sans(size, bold: bold).italicized
     }
 
     static func attributes(_ style: TextStyle = [], size: CGFloat = bodySize, lineHeight: CGFloat = lineHeight) -> [NSAttributedString.Key: Any] {
@@ -37,23 +41,6 @@ enum Theme {
         if style.contains(.underline) { attrs[.underlineStyle] = NSUnderlineStyle.single.rawValue }
         if style.contains(.strikethrough) { attrs[.strikethroughStyle] = NSUnderlineStyle.single.rawValue }
         return attrs
-    }
-
-    private static func dynamic(light: NSColor, dark: NSColor) -> NSColor {
-        NSColor(name: nil) { appearance in
-            appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
-        }
-    }
-}
-
-extension NSColor {
-    convenience init(hex: UInt32, alpha: CGFloat = 1) {
-        self.init(
-            srgbRed: CGFloat((hex >> 16) & 0xFF) / 255,
-            green: CGFloat((hex >> 8) & 0xFF) / 255,
-            blue: CGFloat(hex & 0xFF) / 255,
-            alpha: alpha
-        )
     }
 }
 
@@ -69,14 +56,36 @@ struct TextStyle: OptionSet, Hashable {
 
     init(attributes attrs: [NSAttributedString.Key: Any]) {
         self = []
-        let font = attrs[.font] as? NSFont
+        let font = attrs[.font] as? PlatformFont
         if font?.isBold ?? false { insert(.bold) }
-        if font?.fontDescriptor.symbolicTraits.contains(.italic) ?? false { insert(.italic) }
+        if font?.isItalic ?? false { insert(.italic) }
         if ((attrs[.underlineStyle] as? Int) ?? 0) != 0 { insert(.underline) }
         if ((attrs[.strikethroughStyle] as? Int) ?? 0) != 0 { insert(.strikethrough) }
     }
 }
 
-extension NSFont {
-    var isBold: Bool { fontDescriptor.symbolicTraits.contains(.bold) || NSFontManager.shared.weight(of: self) >= 8 }
+/// Day or night paper, or follow the system.
+enum Appearance: String, CaseIterable, Identifiable {
+    case system, light, dark
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .system: L10n.t(.appearanceSystem)
+        case .light: L10n.t(.appearanceLight)
+        case .dark: L10n.t(.appearanceDark)
+        }
+    }
+}
+
+// SwiftUI counterparts of the theme, shared by every view.
+let ink = Color(platform: Theme.ink)
+let rule = Color(platform: Theme.rule)
+let dotColor = Color(platform: Theme.dot)
+let paperColor = Color(platform: Theme.paper)
+let hairline: CGFloat = 0.75
+
+func sans(_ size: CGFloat, bold: Bool = false) -> Font {
+    .custom(bold ? "HelveticaNeue-Bold" : "HelveticaNeue", size: size)
 }

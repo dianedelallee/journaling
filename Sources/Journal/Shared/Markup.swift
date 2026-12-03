@@ -1,4 +1,8 @@
+#if os(macOS)
 import AppKit
+#else
+import UIKit
+#endif
 
 // Body is stored as plain text: **bold**, <i>italic</i>, <u>underline</u>, ~~strikethrough~~.
 enum Markup {

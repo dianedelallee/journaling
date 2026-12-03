@@ -1,4 +1,4 @@
-import AppKit
+import Foundation
 import Combine
 
 enum Selection: Hashable {
@@ -44,6 +44,9 @@ final class Store: ObservableObject {
             UserDefaults.standard.set(language.rawValue, forKey: "language")
             L10n.current = language
         }
+    }
+    @Published var appearance = Appearance(rawValue: UserDefaults.standard.string(forKey: "appearance") ?? "") ?? .system {
+        didSet { UserDefaults.standard.set(appearance.rawValue, forKey: "appearance") }
     }
     @Published var tag1 = "" { didSet { scheduleSave() } }
     @Published var tag2 = "" { didSet { scheduleSave() } }
@@ -126,10 +129,12 @@ final class Store: ObservableObject {
             openDay(Store.today)
         }
         let center = NotificationCenter.default
-        center.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.save() }
+        for name in AppLifecycle.shouldSave {
+            center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.save() }
+            }
         }
-        center.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+        center.addObserver(forName: AppLifecycle.didBecomeActive, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.followRollover() }
         }
         center.addObserver(forName: .NSCalendarDayChanged, object: nil, queue: .main) { [weak self] _ in
@@ -280,21 +285,13 @@ final class Store: ObservableObject {
 
     private static let bookmarkKey = "notesFolderBookmark"
 
-    /// The real home folder; inside the sandbox `homeDirectoryForCurrentUser` is the app container.
-    private static var realHome: URL {
-        if let pw = getpwuid(getuid()), let dir = pw.pointee.pw_dir {
-            return URL(fileURLWithPath: String(cString: dir), isDirectory: true)
-        }
-        return FileManager.default.homeDirectoryForCurrentUser
-    }
-
     private static func resolveFolder() -> URL? {
         if let override = ProcessInfo.processInfo.environment["JOURNAL_DIR"] {
             return URL(fileURLWithPath: override, isDirectory: true)
         }
         guard let data = UserDefaults.standard.data(forKey: bookmarkKey) else { return nil }
         var stale = false
-        guard let url = try? URL(resolvingBookmarkData: data, options: .withSecurityScope, relativeTo: nil, bookmarkDataIsStale: &stale)
+        guard let url = try? URL(resolvingBookmarkData: data, options: bookmarkResolution, relativeTo: nil, bookmarkDataIsStale: &stale)
         else { return nil }
         // Kept open for the app's lifetime. If access is refused, ask for the folder again
         // rather than showing an empty journal.
@@ -306,25 +303,22 @@ final class Store: ObservableObject {
         return url
     }
 
+    #if os(macOS)
+    private static let bookmarkCreation: URL.BookmarkCreationOptions = .withSecurityScope
+    private static let bookmarkResolution: URL.BookmarkResolutionOptions = .withSecurityScope
+    #else
+    private static let bookmarkCreation: URL.BookmarkCreationOptions = []
+    private static let bookmarkResolution: URL.BookmarkResolutionOptions = []
+    #endif
+
     private static func saveBookmark(for url: URL) {
-        if let data = try? url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil) {
+        if let data = try? url.bookmarkData(options: bookmarkCreation, includingResourceValuesForKeys: nil, relativeTo: nil) {
             UserDefaults.standard.set(data, forKey: bookmarkKey)
         }
     }
 
-    /// Asks for the notes folder, then loads it. Unsaved text goes to the new folder.
-    func chooseFolder() {
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.canCreateDirectories = true
-        panel.allowsMultipleSelection = false
-        panel.prompt = L10n.t(.chooseFolder)
-        panel.message = L10n.t(.welcomeBody)
-        let suggested = Store.realHome.appendingPathComponent("journaling", isDirectory: true)
-        panel.directoryURL = FileManager.default.fileExists(atPath: suggested.path) ? suggested : Store.realHome
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-
+    /// Switches to a folder the person picked, then loads it. Unsaved text goes to the new folder.
+    func useFolder(_ url: URL) {
         if !folderProblem { save() }  // flush the current page to the old folder first
         _ = url.startAccessingSecurityScopedResource()
         Store.saveBookmark(for: url)
@@ -345,26 +339,6 @@ final class Store: ObservableObject {
     var canExportPDF: Bool {
         if case .tag = selection { return false }
         return folder != nil
-    }
-
-    func exportPDF() {
-        guard canExportPDF else { return }
-        switch selection {
-        case .page:
-            save()
-            let key = Store.keyFormatter.string(from: day)
-            let name = tag1.isEmpty ? key : "\(key) \(tag1)"
-            PDFExport.save(PDFExport.note(tag1: tag1, tag2: tag2, date: displayDate, body: body), suggestedName: name + ".pdf")
-        case .tracker:
-            PDFExport.save(PDFExport.tracker(store: self), suggestedName: "\(L10n.t(.tracker)) \(trackerYear).pdf")
-        case .tag:
-            break
-        }
-    }
-
-    func showFolderInFinder() {
-        guard let folder else { return }
-        NSWorkspace.shared.activateFileViewerSelecting([folder])
     }
 
     private func readEntry(_ day: Date, _ number: Int) -> Entry? {

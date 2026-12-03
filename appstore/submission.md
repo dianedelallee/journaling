@@ -59,7 +59,7 @@ Open the app and today's page is already there, on cream dot-grid paper inspired
 • Find any note by tag
 • Export a note or your tracker as an A5 PDF, ready to print
 • Live character and word count
-• Light mode on cream paper, dark mode on black paper
+• Day or night: cream paper or black paper, your choice in Settings
 • Available in English, French, German, Italian, Spanish, Portuguese, Japanese and Chinese
 
 Your notes are yours. They are saved as plain Markdown files in a folder you choose, so you can read them with any app, back them up or sync them with iCloud Drive. No account, no tracking, no network.
@@ -79,7 +79,7 @@ Ouvrez l'app : la page du jour est déjà là, sur un papier crème à points in
 • Retrouvez chaque note par tag
 • Exportez une note ou votre tracker en PDF A5, prêt à imprimer
 • Nombre de caractères et de mots en direct
-• Mode clair sur papier crème, mode sombre sur papier noir
+• Jour ou nuit : papier crème ou papier noir, au choix dans les réglages
 • Disponible en français, anglais, allemand, italien, espagnol, portugais, japonais et chinois
 
 Vos notes vous appartiennent. Elles sont enregistrées en fichiers Markdown dans le dossier de votre choix : lisibles avec n'importe quelle app, faciles à sauvegarder ou à synchroniser avec iCloud Drive. Pas de compte, pas de suivi, pas de réseau.
@@ -103,7 +103,7 @@ FR : `journal intime,carnet,quotidien,notes,écriture,points,tracker,habitude,ma
 
 ### Screenshots (2880 × 1800, up to 10)
 
-Upload in order 1 → 5:
+Upload in order 1 → 5 (5 is the day / night split):
 - EN: `appstore/screenshots/en/`
 - FR: `appstore/screenshots/fr/`
 
@@ -121,6 +121,8 @@ Upload in order 1 → 5:
 Journaling has no account and makes no network connections.
 
 On first launch the app asks the user to choose a folder for their notes (the app is sandboxed and uses a security-scoped bookmark). Please choose any folder, for example Documents, or create a new one. Today's page then opens and you can start typing.
+
+Settings (⌘,) let you choose the language, Day or Night appearance, and the notes folder.
 
 Useful shortcuts: ⌘N new note, ⌘B/⌘I/⌘U bold/italic/underline, ⌘0 tracker, ⌘E export as PDF, ⌘, settings (language, notes folder).
 ```

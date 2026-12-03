@@ -107,7 +107,7 @@ struct TrackerPage: View {
             let written = store.dailyLifeDays.contains(key)
             let isToday = Calendar.current.isDateInToday(date)
             Rectangle()
-                .fill(written ? ink.opacity(0.85) : Color(nsColor: Theme.paper))
+                .fill(written ? ink.opacity(0.85) : paperColor)
                 .overlay(Rectangle().stroke(ink.opacity(isToday ? 0.9 : 0.35), lineWidth: isToday ? 1.5 : hairline))
                 .padding(1.5)
                 .frame(width: size, height: size)

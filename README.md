@@ -12,7 +12,7 @@ A tiny macOS app for daily journaling, inspired by the Midori MD notebook: cream
 - Browse notes by tag.
 - Export a note or the tracker as an A5 PDF (⌘E).
 - Live character and word count.
-- Light mode (cream paper) and dark mode (black paper, cream ink).
+- Day mode (cream paper) and night mode (black paper, cream ink): choose in Settings or follow the system.
 - Interface in English, French, German, Italian, Spanish, Portuguese, Japanese and Chinese (Settings, ⌘,).
 
 ## Build
@@ -23,6 +23,8 @@ Requires macOS 14+ and the Swift toolchain (Xcode or the Command Line Tools).
 ./build.sh
 open build/Journal.app
 ```
+
+Code layout: `Sources/Journal/Shared/` holds the platform-neutral code (notes, store, theme, languages, tracker and tag views) and compiles for iOS too; `Sources/Journal/macOS/` holds the Mac app (window, menus, settings, text editor, PDF export).
 
 `build.sh` makes a sandboxed, ad-hoc signed app for local use. The icon is drawn by `scripts/make-icon.swift`. Store material (submission texts, screenshots, app preview video) is in `appstore/`, and the support and privacy pages are in `docs/`.
 
