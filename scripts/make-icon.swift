@@ -1,9 +1,11 @@
 // Draws the app icon (a Midori-style dot-grid page) and writes the macOS icon sizes.
-// Usage: swift scripts/make-icon.swift <output-dir>
+// Usage: swift scripts/make-icon.swift <output-dir> [--ios]
+// --ios draws the full-bleed, opaque square iOS wants (iOS rounds the corners itself).
 import AppKit
 
 let out = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
 let size: CGFloat = 1024
+let ios = CommandLine.arguments.contains("--ios")
 
 func color(_ hex: UInt32, _ alpha: CGFloat = 1) -> NSColor {
     NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
@@ -17,14 +19,14 @@ NSGraphicsContext.saveGraphicsState()
 NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
 
 // Page body on the standard macOS icon grid (824pt square, ~22% corner radius).
-let body = NSRect(x: 100, y: 100, width: 824, height: 824)
-let shape = NSBezierPath(roundedRect: body, xRadius: 185, yRadius: 185)
+let body = ios ? NSRect(x: 0, y: 0, width: size, height: size) : NSRect(x: 100, y: 100, width: 824, height: 824)
+let shape = ios ? NSBezierPath(rect: body) : NSBezierPath(roundedRect: body, xRadius: 185, yRadius: 185)
 NSGraphicsContext.saveGraphicsState()
 let shadow = NSShadow()
 shadow.shadowColor = NSColor.black.withAlphaComponent(0.25)
 shadow.shadowBlurRadius = 24
 shadow.shadowOffset = NSSize(width: 0, height: -10)
-shadow.set()
+if !ios { shadow.set() }
 color(0xF6F1E4).setFill()
 shape.fill()
 NSGraphicsContext.restoreGraphicsState()
@@ -32,7 +34,7 @@ NSGraphicsContext.restoreGraphicsState()
 shape.addClip()
 
 // Frame and three-box header.
-let frame = body.insetBy(dx: 120, dy: 120)
+let frame = body.insetBy(dx: ios ? 190 : 120, dy: ios ? 190 : 120)
 let ruleColor = color(0x8F8572)
 ruleColor.setStroke()
 let border = NSBezierPath(rect: frame)
@@ -77,6 +79,14 @@ ribbon.fill()
 NSGraphicsContext.restoreGraphicsState()
 
 try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
-let master = out.appendingPathComponent("icon-1024.png")
-try rep.representation(using: .png, properties: [:])!.write(to: master)
+let master = out.appendingPathComponent(ios ? "icon-ios-1024.png" : "icon-1024.png")
+var output = rep
+if ios {
+    // The App Store refuses iOS icons with an alpha channel: flatten onto an opaque bitmap.
+    let flat = CGContext(data: nil, width: Int(size), height: Int(size), bitsPerComponent: 8, bytesPerRow: 0,
+                         space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    flat.draw(rep.cgImage!, in: CGRect(x: 0, y: 0, width: size, height: size))
+    output = NSBitmapImageRep(cgImage: flat.makeImage()!)
+}
+try output.representation(using: .png, properties: [:])!.write(to: master)
 print(master.path)

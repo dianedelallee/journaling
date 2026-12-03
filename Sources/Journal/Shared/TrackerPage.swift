@@ -5,6 +5,11 @@ struct TrackerPage: View {
     @ObservedObject var store: Store
     /// PDF export: no year arrows.
     var printing = false
+    #if os(iOS)
+    private var narrow: Bool { UIDevice.current.userInterfaceIdiom == .phone && !printing }
+    #else
+    private let narrow = false
+    #endif
 
     private var months: [String] {
         // CJK short month names ("1月") are too wide for a cell; plain numbers read naturally.
@@ -63,9 +68,20 @@ struct TrackerPage: View {
     }
 
     private func stat(_ value: Int, one: L10n.Key, many: L10n.Key) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 5) {
-            Text(value.formatted()).font(sans(13)).foregroundStyle(ink).monospacedDigit()
-            Text(L10n.plural(value, one, many)).font(sans(11)).foregroundStyle(ink.opacity(0.6)).lineLimit(1)
+        Group {
+            if narrow {
+                // iPhone: the number above its label, so the label isn't cut.
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(value.formatted()).font(sans(11)).foregroundStyle(ink).monospacedDigit()
+                    Text(L10n.plural(value, one, many)).font(sans(9)).foregroundStyle(ink.opacity(0.6))
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    Text(value.formatted()).font(sans(13)).foregroundStyle(ink).monospacedDigit()
+                    Text(L10n.plural(value, one, many)).font(sans(11)).foregroundStyle(ink.opacity(0.6)).lineLimit(1)
+                }
+            }
         }
     }
 

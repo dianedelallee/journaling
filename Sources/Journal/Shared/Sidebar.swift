@@ -3,6 +3,8 @@ import SwiftUI
 /// Tracker, tags and the notes of the day shown.
 struct Sidebar: View {
     @ObservedObject var store: Store
+    /// Called after any choice, so the iPhone menu can close (even when the choice is the page already open).
+    var onSelect: () -> Void = {}
 
     var body: some View {
         ScrollView {
@@ -22,7 +24,7 @@ struct Sidebar: View {
             HStack(alignment: .firstTextBaseline) {
                 sectionTitle(dayLabel)
                 Spacer()
-                Button(action: store.addPage) {
+                Button { store.addPage(); onSelect() } label: {
                     Image(systemName: "plus").font(.system(size: 11, weight: .regular))
                         .foregroundStyle(ink.opacity(0.75))
                         .frame(width: 20, height: 20)
@@ -40,7 +42,11 @@ struct Sidebar: View {
             }
         }
         .padding(.horizontal, 12)
-        .padding(.top, 44)
+        #if os(macOS)
+        .padding(.top, 44)  // below the hidden title bar
+        #else
+        .padding(.top, 8)
+        #endif
         .padding(.bottom, 16)
         }
         .scrollIndicators(.never)
@@ -86,7 +92,7 @@ struct Sidebar: View {
     }
 
     private func row(_ label: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+        Button { action(); onSelect() } label: {
             Text(label)
                 .font(sans(13))
                 .foregroundStyle(ink)

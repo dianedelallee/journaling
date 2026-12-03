@@ -23,8 +23,8 @@
       "familyShareable" : true,
       "internalID" : "6743910002",
       "localizations" : [
-        { "description" : "Lock the app with Touch ID or your password.", "displayName" : "Touch ID lock", "locale" : "en_US" },
-        { "description" : "Verrouillez l’app avec Touch ID ou votre mot de passe.", "displayName" : "Verrouillage Touch ID", "locale" : "fr_FR" }
+        { "description" : "Lock the app with Face ID, Touch ID or your passcode.", "displayName" : "App lock", "locale" : "en_US" },
+        { "description" : "Verrouillez l’app avec Face ID, Touch ID ou votre code.", "displayName" : "Verrouillage de l’app", "locale" : "fr_FR" }
       ],
       "productID" : "com.dianedelallee.journaling.lock",
       "referenceName" : "Lock",

@@ -299,6 +299,13 @@ final class Store: ObservableObject {
         if let override = ProcessInfo.processInfo.environment["JOURNAL_DIR"] {
             return URL(fileURLWithPath: override, isDirectory: true)
         }
+        #if os(iOS)
+        // On iPhone and iPad notes live in the app's own Documents folder (visible in the Files app).
+        // iCloud sync between devices is the Journaling Plus sync feature, added later.
+        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: documents, withIntermediateDirectories: true)
+        return documents
+        #else
         guard let data = UserDefaults.standard.data(forKey: bookmarkKey) else { return nil }
         var stale = false
         guard let url = try? URL(resolvingBookmarkData: data, options: bookmarkResolution, relativeTo: nil, bookmarkDataIsStale: &stale)
@@ -311,6 +318,7 @@ final class Store: ObservableObject {
         else { return nil }
         if stale { saveBookmark(for: url) }
         return url
+        #endif
     }
 
     #if os(macOS)

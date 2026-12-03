@@ -1,5 +1,8 @@
 import Foundation
 import StoreKit
+#if os(iOS)
+import UIKit
+#endif
 
 /// Journaling Plus: optional one-time purchases. Writing itself is always free.
 enum PlusFeature: String, CaseIterable, Identifiable {
@@ -91,16 +94,42 @@ final class Purchases: ObservableObject {
     func buy(_ feature: PlusFeature) async {
         guard let product = products[feature], busy == nil else { return }
         busy = feature
+        message = nil
         defer { busy = nil }
         do {
-            if case .success(let verification) = try await product.purchase(),
-               case .verified(let transaction) = verification {
+            let result = try await purchase(product)
+            print("[Plus] purchase \(product.id):", result)
+            switch result {
+            case .success(.verified(let transaction)):
                 await transaction.finish()
                 await refresh()
+                if !owns(feature) {  // the entitlement list can lag a moment behind the purchase
+                    owned.insert(feature)
+                }
+            case .success(.unverified(_, let error)):
+                message = error.localizedDescription
+            case .pending:
+                message = "Purchase pending approval."
+            case .userCancelled:
+                break
+            @unknown default:
+                break
             }
         } catch {
+            print("[Plus] purchase failed:", error)
             message = error.localizedDescription
         }
+    }
+
+    /// iPhone and iPad need the scene the payment sheet appears on.
+    private func purchase(_ product: Product) async throws -> Product.PurchaseResult {
+        #if os(iOS)
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        if let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first {
+            return try await product.purchase(confirmIn: scene)
+        }
+        #endif
+        return try await product.purchase()
     }
 
     func restore() async {

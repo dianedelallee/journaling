@@ -1,6 +1,6 @@
 # Journaling
 
-A tiny macOS app for daily journaling, inspired by the Midori MD notebook: cream dot-grid paper, a three-box header, and nothing else in the way.
+A tiny app for daily journaling on Mac, iPhone and iPad, inspired by the Midori MD notebook: cream dot-grid paper, a three-box header, and nothing else in the way.
 
 ## Features
 
@@ -14,7 +14,7 @@ A tiny macOS app for daily journaling, inspired by the Midori MD notebook: cream
 - Live character and word count.
 - Day mode (cream paper) and night mode (black paper, cream ink): choose in Settings or follow the system.
 - Three fonts for notes: modern (Helvetica Neue), handwriting (Noteworthy) or typewriter (American Typewriter).
-- Journaling Plus, optional one-time in-app purchases: daily reminder with a question of the day (shown on today's empty page), and a Touch ID / password lock. Products are defined in `Resources/Journal.storekit` for local testing.
+- Journaling Plus, optional one-time in-app purchases: daily reminder with a question of the day (shown on today's empty page), and an app lock (Face ID, Touch ID or password). Products are defined in `Resources/Journal.storekit` for local testing.
 - Interface in English, French, German, Italian, Spanish, Portuguese, Japanese and Chinese (Settings, ⌘,).
 
 ## Build
@@ -26,7 +26,9 @@ Requires macOS 14+ and Xcode. Open `Journal.xcodeproj` (not the folder) and run 
 open build/Journal.app
 ```
 
-Code layout: `Sources/Journal/Shared/` holds the platform-neutral code (notes, store, theme, languages, tracker and tag views) and compiles for iOS too; `Sources/Journal/macOS/` holds the Mac app (window, menus, settings, text editor, PDF export).
+Code layout: `Sources/Journal/Shared/` holds the platform-neutral code (notes, store, theme, languages, page, tracker and tag views, purchases); `Sources/Journal/macOS/` holds the Mac app (window, menus, settings, text editor, PDF export) and `Sources/Journal/iOS/` the iPhone and iPad app (split view, settings sheet, text editor with a formatting bar above the keyboard, PDF export through the share sheet). The project has two targets, `Journal` (Mac) and `Journal iOS`, with the same bundle ID so purchases are shared.
+
+To run on iPhone or iPad, pick the `Journal iOS` scheme and a simulator or your device in Xcode, then ⌘R. On iOS, notes live in the app's Documents folder, visible in the Files app under *Journaling*.
 
 `build.sh` makes a sandboxed, ad-hoc signed app for local use. The icon is drawn by `scripts/make-icon.swift`. Store material (submission texts, screenshots, app preview video) is in `appstore/`, and the support and privacy pages are in `docs/`.
 
