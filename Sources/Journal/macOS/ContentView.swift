@@ -2,10 +2,13 @@ import SwiftUI
 
 struct ContentView: View {
     @ObservedObject var store: Store
+    @ObservedObject var lock = AppLock.shared
 
     var body: some View {
         Group {
-            if store.folder == nil {
+            if lock.locked {
+                LockScreen(lock: lock)
+            } else if store.folder == nil {
                 WelcomePage(store: store)
             } else {
                 journal
@@ -86,6 +89,13 @@ struct WelcomePage: View {
 
 struct JournalPage: View {
     @ObservedObject var store: Store
+    @ObservedObject var purchases = Purchases.shared
+
+    /// Question of the day on today's empty Daily life page (Journaling Plus).
+    private var prompt: String? {
+        guard purchases.owns(.reminders), store.isToday, store.selection == .page(1) else { return nil }
+        return Prompts.of(store.day, in: store.language)
+    }
 
     var body: some View {
         PageFrame {
@@ -95,7 +105,7 @@ struct JournalPage: View {
         } right: {
             Text(store.displayDate).font(sans(12)).foregroundStyle(ink)
         } content: {
-            PaperTextView(store: store).padding(.top, 14)
+            PaperTextView(store: store, placeholder: prompt).padding(.top, 14)
         }
     }
 

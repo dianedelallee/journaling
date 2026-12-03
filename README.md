@@ -13,6 +13,8 @@ A tiny macOS app for daily journaling, inspired by the Midori MD notebook: cream
 - Export a note or the tracker as an A5 PDF (⌘E).
 - Live character and word count.
 - Day mode (cream paper) and night mode (black paper, cream ink): choose in Settings or follow the system.
+- Three fonts for notes: modern (Helvetica Neue), handwriting (Noteworthy) or typewriter (American Typewriter).
+- Journaling Plus, optional one-time in-app purchases: daily reminder with a question of the day (shown on today's empty page), and a Touch ID / password lock. Products are defined in `Resources/Journal.storekit` for local testing.
 - Interface in English, French, German, Italian, Spanish, Portuguese, Japanese and Chinese (Settings, ⌘,).
 
 ## Build

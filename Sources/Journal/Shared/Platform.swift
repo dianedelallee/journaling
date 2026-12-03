@@ -83,4 +83,12 @@ enum AppLifecycle {
         UIApplication.didBecomeActiveNotification
         #endif
     }
+
+    static var didResignActive: Notification.Name {
+        #if os(macOS)
+        NSApplication.didResignActiveNotification
+        #else
+        UIApplication.didEnterBackgroundNotification
+        #endif
+    }
 }

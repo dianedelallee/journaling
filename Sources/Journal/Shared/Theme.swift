@@ -11,6 +11,9 @@ enum Theme {
     static let rule = PlatformColor.dynamic(light: PlatformColor(hex: 0xC9BFAB), dark: PlatformColor(hex: 0xEFE7D4, alpha: 0.35))
     static let dot = PlatformColor.dynamic(light: PlatformColor(hex: 0xC2B8A3), dark: PlatformColor(hex: 0xEFE7D4, alpha: 0.28))
 
+    /// The font notes are written in; set by the store from Settings.
+    nonisolated(unsafe) static var writingFont: WritingFont = .modern
+
     static let lineHeight: CGFloat = 24
     static let bodySize: CGFloat = 14
 
@@ -34,10 +37,12 @@ enum Theme {
 
     static func attributes(_ style: TextStyle = [], size: CGFloat = bodySize, lineHeight: CGFloat = lineHeight) -> [NSAttributedString.Key: Any] {
         var attrs: [NSAttributedString.Key: Any] = [
-            .font: sans(size, bold: style.contains(.bold), italic: style.contains(.italic)),
+            .font: writingFont.font(size, bold: style.contains(.bold), italic: style.contains(.italic)),
             .foregroundColor: ink,
             .paragraphStyle: paragraph(lineHeight: lineHeight),
         ]
+        // Handwriting and typewriter have no italic face: slant the regular one.
+        if style.contains(.italic), !writingFont.hasItalic { attrs[.obliqueness] = 0.18 }
         if style.contains(.underline) { attrs[.underlineStyle] = NSUnderlineStyle.single.rawValue }
         if style.contains(.strikethrough) { attrs[.strikethroughStyle] = NSUnderlineStyle.single.rawValue }
         return attrs
@@ -58,7 +63,7 @@ struct TextStyle: OptionSet, Hashable {
         self = []
         let font = attrs[.font] as? PlatformFont
         if font?.isBold ?? false { insert(.bold) }
-        if font?.isItalic ?? false { insert(.italic) }
+        if font?.isItalic ?? false || ((attrs[.obliqueness] as? NSNumber)?.doubleValue ?? 0) > 0 { insert(.italic) }
         if ((attrs[.underlineStyle] as? Int) ?? 0) != 0 { insert(.underline) }
         if ((attrs[.strikethroughStyle] as? Int) ?? 0) != 0 { insert(.strikethrough) }
     }
@@ -88,4 +93,45 @@ let hairline: CGFloat = 0.75
 
 func sans(_ size: CGFloat, bold: Bool = false) -> Font {
     .custom(bold ? "HelveticaNeue-Bold" : "HelveticaNeue", size: size)
+}
+
+/// Fonts for the notes. All ship with macOS and iOS.
+enum WritingFont: String, CaseIterable, Identifiable {
+    case modern, handwriting, typewriter
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .modern: L10n.t(.fontModern)
+        case .handwriting: L10n.t(.fontHandwriting)
+        case .typewriter: L10n.t(.fontTypewriter)
+        }
+    }
+
+    /// Regular and bold faces; italic exists only for Helvetica Neue.
+    private var faces: (regular: String, bold: String) {
+        switch self {
+        case .modern: ("HelveticaNeue", "HelveticaNeue-Bold")
+        case .handwriting: ("Noteworthy-Light", "Noteworthy-Bold")
+        case .typewriter: ("AmericanTypewriter", "AmericanTypewriter-Bold")
+        }
+    }
+
+    var hasItalic: Bool { self == .modern }
+
+    /// Evens out how large each face looks at the same point size.
+    private var scale: CGFloat {
+        switch self {
+        case .modern: 1
+        case .handwriting: 1.08
+        case .typewriter: 0.95
+        }
+    }
+
+    func font(_ size: CGFloat, bold: Bool = false, italic: Bool = false) -> PlatformFont {
+        if self == .modern { return Theme.sans(size, bold: bold, italic: italic) }
+        return PlatformFont(name: bold ? faces.bold : faces.regular, size: (size * scale).rounded())
+            ?? Theme.sans(size, bold: bold)
+    }
 }

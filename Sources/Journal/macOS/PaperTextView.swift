@@ -3,6 +3,16 @@ import SwiftUI
 
 /// Text view that draws a dot grid aligned with its lines and supports only bold and underline.
 final class DottedTextView: NSTextView {
+    /// Faint text shown while the page is empty (the question of the day).
+    var placeholder: String? {
+        didSet { if oldValue != placeholder { needsDisplay = true } }
+    }
+
+    override func didChangeText() {
+        super.didChangeText()
+        if placeholder != nil { needsDisplay = true }
+    }
+
     override func draw(_ dirtyRect: NSRect) {
         Theme.dot.setFill()
         let step = Theme.lineHeight
@@ -20,6 +30,13 @@ final class DottedTextView: NSTextView {
             }
         }
         super.draw(dirtyRect)
+        if string.isEmpty, let placeholder {
+            var attrs = Theme.attributes()
+            attrs[.foregroundColor] = Theme.ink.withAlphaComponent(0.4)
+            let width = bounds.width - textContainerOrigin.x * 2
+            (placeholder as NSString).draw(with: NSRect(x: textContainerOrigin.x, y: textContainerOrigin.y, width: width, height: 200),
+                                           options: [.usesLineFragmentOrigin], attributes: attrs)
+        }
     }
 
     // Sent through the responder chain by the Format menu.
@@ -176,6 +193,7 @@ final class FormatButton: NSView {
 
 struct PaperTextView: NSViewRepresentable {
     @ObservedObject var store: Store
+    var placeholder: String? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator(store: store) }
 
@@ -212,6 +230,7 @@ struct PaperTextView: NSViewRepresentable {
     }
 
     func updateNSView(_ scroll: NSScrollView, context: Context) {
+        context.coordinator.textView?.placeholder = placeholder
         if context.coordinator.revision != store.revision { context.coordinator.reload() }
         // Keep the dot grid covering the whole page even when the text is short.
         if let tv = context.coordinator.textView {

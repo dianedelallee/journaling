@@ -4,12 +4,16 @@ import SwiftUI
 struct JournalApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var store = Store()
+    @StateObject private var lock = AppLock.shared
 
     var body: some Scene {
         Window("Journal", id: "journal") {
             ContentView(store: store)
                 .frame(minWidth: 620, minHeight: 600)
-                .onAppear { store.applyAppearance() }
+                .onAppear {
+                    store.applyAppearance()
+                    _ = Reminders.shared  // reschedules the daily reminder at launch
+                }
                 .onChange(of: store.appearance) { store.applyAppearance() }
         }
         .defaultSize(width: 760, height: 790)
@@ -18,11 +22,12 @@ struct JournalApp: App {
             CommandGroup(replacing: .newItem) {
                 Button(L10n.t(.newNote)) { store.addPage() }
                     .keyboardShortcut("n", modifiers: .command)
+                    .disabled(lock.locked)
             }
             CommandGroup(after: .newItem) {
                 Button(L10n.t(.exportPDF)) { store.exportPDF() }
                     .keyboardShortcut("e", modifiers: .command)
-                    .disabled(!store.canExportPDF)
+                    .disabled(!store.canExportPDF || lock.locked)
             }
             CommandMenu(L10n.t(.format)) {
                 Button(L10n.t(.bold)) { NSApp.sendAction(Selector(("toggleJournalBold:")), to: nil, from: nil) }
@@ -37,13 +42,17 @@ struct JournalApp: App {
             CommandMenu(L10n.t(.dayMenu)) {
                 Button(L10n.t(.tracker)) { store.showTracker() }
                     .keyboardShortcut("0", modifiers: .command)
+                    .disabled(lock.locked)
                 Divider()
                 Button(L10n.t(.previousDay)) { store.shift(days: -1) }
                     .keyboardShortcut("[", modifiers: .command)
+                    .disabled(lock.locked)
                 Button(L10n.t(.nextDay)) { store.shift(days: 1) }
                     .keyboardShortcut("]", modifiers: .command)
+                    .disabled(lock.locked)
                 Button(L10n.t(.today)) { store.goToToday() }
                     .keyboardShortcut("t", modifiers: .command)
+                    .disabled(lock.locked)
             }
         }
 

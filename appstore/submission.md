@@ -60,9 +60,14 @@ Open the app and today's page is already there, on cream dot-grid paper inspired
 • Export a note or your tracker as an A5 PDF, ready to print
 • Live character and word count
 • Day or night: cream paper or black paper, your choice in Settings
+• Three fonts for your notes: modern, handwriting or typewriter
 • Available in English, French, German, Italian, Spanish, Portuguese, Japanese and Chinese
 
 Your notes are yours. They are saved as plain Markdown files in a folder you choose, so you can read them with any app, back them up or sync them with iCloud Drive. No account, no tracking, no network.
+
+Journaling Plus, optional one-time purchases (no subscription):
+• Reminders & daily questions: a gentle reminder at the time you choose, and a question on today's empty page
+• Lock with Touch ID: unlock the app with Touch ID or your Mac password
 ```
 
 **FR**
@@ -80,9 +85,14 @@ Ouvrez l'app : la page du jour est déjà là, sur un papier crème à points in
 • Exportez une note ou votre tracker en PDF A5, prêt à imprimer
 • Nombre de caractères et de mots en direct
 • Jour ou nuit : papier crème ou papier noir, au choix dans les réglages
+• Trois polices pour vos notes : moderne, manuscrite ou machine à écrire
 • Disponible en français, anglais, allemand, italien, espagnol, portugais, japonais et chinois
 
 Vos notes vous appartiennent. Elles sont enregistrées en fichiers Markdown dans le dossier de votre choix : lisibles avec n'importe quelle app, faciles à sauvegarder ou à synchroniser avec iCloud Drive. Pas de compte, pas de suivi, pas de réseau.
+
+Journaling Plus, des achats uniques facultatifs (sans abonnement) :
+• Rappels et questions du jour : un rappel à l'heure de votre choix, et une question sur la page du jour encore vide
+• Verrouillage Touch ID : déverrouillez l'app avec Touch ID ou le mot de passe de votre Mac
 ```
 
 ### Keywords (100, comma-separated, no spaces needed)
@@ -103,7 +113,7 @@ FR : `journal intime,carnet,quotidien,notes,écriture,points,tracker,habitude,ma
 
 ### Screenshots (2880 × 1800, up to 10)
 
-Upload in order 1 → 5 (5 is the day / night split):
+Upload in order 1 → 6 (5 is the day / night split, 6 the handwriting font):
 - EN: `appstore/screenshots/en/`
 - FR: `appstore/screenshots/fr/`
 
@@ -124,14 +134,61 @@ On first launch the app asks the user to choose a folder for their notes (the ap
 
 Settings (⌘,) let you choose the language, Day or Night appearance, and the notes folder.
 
-Useful shortcuts: ⌘N new note, ⌘B/⌘I/⌘U bold/italic/underline, ⌘0 tracker, ⌘E export as PDF, ⌘, settings (language, notes folder).
+Useful shortcuts: ⌘N new note, ⌘B/⌘I/⌘U bold/italic/underline, ⌘0 tracker, ⌘E export as PDF, ⌘, settings (font, day / night, language, notes folder, Journaling Plus).
+
+In-app purchases: Journaling Plus (Settings → bottom) sells two one-time extras, "Reminders & daily questions" and "Lock with Touch ID". Writing and every other feature are free. The lock hides the app behind Touch ID or the Mac password; it does not encrypt the files. Purchases can be restored from the same screen.
 ```
 
 ### Version release
 
 "Manually release this version", so you choose the launch day.
 
-## 6. Build upload
+## 6. In-app purchases (Journaling Plus)
+
+### Before you can sell
+
+1. **Business → Agreements**: sign the **Paid Applications** agreement, then fill in bank account and tax forms. In-app purchases stay unavailable until its status is *Active*.
+2. Apply to the **App Store Small Business Program** (15% commission instead of 30%): https://developer.apple.com/app-store/small-business-program/
+
+### Create the products
+
+App → **Monetization → In-App Purchases → +**, type **Non-Consumable**. The IDs must match the code exactly.
+
+| Reference name | Product ID | Price | Sell now? |
+|---|---|---|---|
+| Reminders | `com.dianedelallee.journaling.reminders` | CHF 2 | Yes |
+| Lock | `com.dianedelallee.journaling.lock` | CHF 2 | Yes |
+| Sync | `com.dianedelallee.journaling.sync` | CHF 5 | **No**: only once the iPhone/iPad app ships. Apple rejects purchases for features that don't work yet, so don't create it before then. |
+
+For each product, set the price in Switzerland (CHF); App Store Connect fills in the other countries. Then add:
+
+| Field | EN | FR |
+|---|---|---|
+| Reminders, display name (35) | Reminders & daily questions | Rappels et questions du jour |
+| Reminders, description (55) | A daily reminder and a question to start writing. | Un rappel par jour et une question pour écrire. |
+| Lock, display name | Touch ID lock | Verrouillage Touch ID |
+| Lock, description | Lock the app with Touch ID or your password. | Verrouillez l’app avec Touch ID ou mot de passe. |
+
+- **Family Sharing:** your choice, per product. Turning it on is a nice gesture and can't be undone.
+- **Review screenshot** (required for each product): a screenshot of Settings showing Journaling Plus. Take it from the app, or use `docs/images/plus.jpg`.
+- **Review notes:** "Settings (⌘,) → Journaling Plus. Buy, then toggle on."
+
+### Submit them with the app
+
+The first in-app purchases must be submitted **with a version**: on the version page, section *In-App Purchases*, select both products before *Add for Review*.
+
+### App Privacy
+
+Nothing changes: purchases go through Apple, and the app collects no data. Keep **Data Not Collected**.
+
+### Test before submitting
+
+`Resources/Journal.storekit` holds the three products with test prices. The shared scheme points to it:
+1. In Xcode, check **Product → Scheme → Edit Scheme → Run → Options → StoreKit Configuration** shows `Journal.storekit`. If it shows *None*, select it there.
+2. Run the app (⌘R), open Settings and buy: no money is charged.
+3. **Debug → StoreKit → Manage Transactions** lets you delete or refund a purchase, to check that the extra turns itself off.
+
+## 7. Build upload
 
 1. In Xcode, open `Journal.xcodeproj` → target Journal → Signing & Capabilities → pick your Team.
 2. Product → Archive.

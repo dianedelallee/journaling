@@ -35,6 +35,9 @@ enum L10n {
         case noteCount, notesCount
         case exportPDF
         case appearance, appearanceSystem, appearanceLight, appearanceDark
+        case writing, font, fontModern, fontHandwriting, fontTypewriter, fontSample
+        case plusTitle, plusSubtitle, remindersTitle, remindersInfo, reminderTime, reminderTitle, notificationsOff
+        case lockTitle, lockInfo, lockReason, unlockReason, lockedTitle, unlock, restorePurchases, purchased, general
         case notesFolder, chooseFolder, change, showInFinder, welcomeTitle, welcomeBody, saveFailed
     }
 
@@ -82,6 +85,28 @@ enum L10n {
         .appearanceSystem: [.en: "System", .fr: "Système", .de: "System", .it: "Sistema", .es: "Sistema", .pt: "Sistema", .ja: "システム", .zh: "跟随系统"],
         .appearanceLight: [.en: "Day", .fr: "Jour", .de: "Tag", .it: "Giorno", .es: "Día", .pt: "Dia", .ja: "ライト", .zh: "浅色"],
         .appearanceDark: [.en: "Night", .fr: "Nuit", .de: "Nacht", .it: "Notte", .es: "Noche", .pt: "Noite", .ja: "ダーク", .zh: "深色"],
+        .writing: [.en: "Writing", .fr: "Écriture", .de: "Schreiben", .it: "Scrittura", .es: "Escritura", .pt: "Escrita", .ja: "書く", .zh: "书写"],
+        .font: [.en: "Font", .fr: "Police", .de: "Schrift", .it: "Carattere", .es: "Tipografía", .pt: "Tipo de letra", .ja: "フォント", .zh: "字体"],
+        .fontModern: [.en: "Modern", .fr: "Moderne", .de: "Modern", .it: "Moderno", .es: "Moderna", .pt: "Moderna", .ja: "モダン", .zh: "现代"],
+        .fontHandwriting: [.en: "Handwriting", .fr: "Manuscrite", .de: "Handschrift", .it: "A mano", .es: "Manuscrita", .pt: "Manuscrita", .ja: "手書き", .zh: "手写"],
+        .fontTypewriter: [.en: "Typewriter", .fr: "Machine à écrire", .de: "Schreibmaschine", .it: "Macchina da scrivere", .es: "Máquina de escribir", .pt: "Máquina de escrever", .ja: "タイプライター", .zh: "打字机"],
+        .fontSample: [.en: "A quiet page for every day.", .fr: "Une page sereine chaque jour.", .de: "Eine ruhige Seite für jeden Tag.", .it: "Una pagina tranquilla per ogni giorno.", .es: "Una página tranquila para cada día.", .pt: "Uma página tranquila para cada dia.", .ja: "毎日のための静かなページ。", .zh: "每一天的一页宁静。"],
+        .plusTitle: [.en: "Journaling Plus", .fr: "Journaling Plus", .de: "Journaling Plus", .it: "Journaling Plus", .es: "Journaling Plus", .pt: "Journaling Plus", .ja: "Journaling Plus", .zh: "Journaling Plus"],
+        .plusSubtitle: [.en: "One-time purchases, no subscription. Writing stays free.", .fr: "Achats uniques, sans abonnement. Écrire reste gratuit.", .de: "Einmalkäufe, kein Abo. Schreiben bleibt kostenlos.", .it: "Acquisti singoli, nessun abbonamento. Scrivere resta gratis.", .es: "Compras únicas, sin suscripción. Escribir sigue siendo gratis.", .pt: "Compras únicas, sem assinatura. Escrever continua gratuito.", .ja: "買い切り、サブスクなし。書くことは無料のまま。", .zh: "一次性购买，无需订阅。书写始终免费。"],
+        .remindersTitle: [.en: "Reminders & daily questions", .fr: "Rappels et questions du jour", .de: "Erinnerungen & Tagesfragen", .it: "Promemoria e domande del giorno", .es: "Recordatorios y preguntas del día", .pt: "Lembretes e perguntas do dia", .ja: "リマインダーと今日の問い", .zh: "提醒与每日一问"],
+        .remindersInfo: [.en: "A gentle reminder at the time you choose, and a question on today's empty page to get you started.", .fr: "Un rappel à l’heure de votre choix, et une question sur la page du jour pour vous lancer.", .de: "Eine sanfte Erinnerung zur gewählten Zeit und eine Frage auf der leeren Seite von heute.", .it: "Un promemoria all’ora che scegli e una domanda sulla pagina vuota di oggi per iniziare.", .es: "Un recordatorio a la hora que elijas y una pregunta en la página vacía de hoy para empezar.", .pt: "Um lembrete à hora que escolheres e uma pergunta na página vazia de hoje para começar.", .ja: "好きな時間にそっとお知らせし、今日の白いページに問いを表示します。", .zh: "在你选择的时间轻声提醒，并在今天的空白页上给出一个问题。"],
+        .reminderTime: [.en: "Remind me at", .fr: "Me le rappeler à", .de: "Erinnern um", .it: "Ricordamelo alle", .es: "Recordármelo a las", .pt: "Lembrar-me às", .ja: "通知時刻", .zh: "提醒时间"],
+        .reminderTitle: [.en: "A moment to write", .fr: "Un moment pour écrire", .de: "Zeit zum Schreiben", .it: "Un momento per scrivere", .es: "Un momento para escribir", .pt: "Um momento para escrever", .ja: "書く時間です", .zh: "写一写的时间"],
+        .notificationsOff: [.en: "Notifications are off for Journal in System Settings.", .fr: "Les notifications de Journal sont désactivées dans les Réglages Système.", .de: "Mitteilungen für Journal sind in den Systemeinstellungen aus.", .it: "Le notifiche di Journal sono disattivate nelle Impostazioni di Sistema.", .es: "Las notificaciones de Journal están desactivadas en Ajustes del Sistema.", .pt: "As notificações do Journal estão desativadas nas Definições do Sistema.", .ja: "システム設定でJournalの通知がオフになっています。", .zh: "Journal 的通知已在系统设置中关闭。"],
+        .lockTitle: [.en: "Lock with Touch ID", .fr: "Verrouillage Touch ID", .de: "Sperre mit Touch ID", .it: "Blocco con Touch ID", .es: "Bloqueo con Touch ID", .pt: "Bloqueio com Touch ID", .ja: "Touch IDでロック", .zh: "Touch ID 锁定"],
+        .lockInfo: [.en: "Unlock the app with Touch ID or your password. Your notes stay plain files in your folder.", .fr: "Déverrouillez l’app avec Touch ID ou votre mot de passe. Vos notes restent des fichiers dans votre dossier.", .de: "Entsperre die App mit Touch ID oder deinem Passwort. Deine Notizen bleiben Dateien in deinem Ordner.", .it: "Sblocca l’app con Touch ID o la password. Le tue note restano file nella tua cartella.", .es: "Desbloquea la app con Touch ID o tu contraseña. Tus notas siguen siendo archivos en tu carpeta.", .pt: "Desbloqueia a app com Touch ID ou a tua palavra-passe. As tuas notas continuam a ser ficheiros na tua pasta.", .ja: "Touch IDまたはパスワードでアプリのロックを解除します。ノートはフォルダ内のファイルのままです。", .zh: "使用 Touch ID 或密码解锁应用。笔记仍是文件夹中的普通文件。"],
+        .lockReason: [.en: "turn on the lock", .fr: "activer le verrouillage", .de: "die Sperre einzuschalten", .it: "attivare il blocco", .es: "activar el bloqueo", .pt: "ativar o bloqueio", .ja: "ロックをオンにする", .zh: "开启锁定"],
+        .unlockReason: [.en: "unlock your journal", .fr: "déverrouiller votre journal", .de: "dein Journal zu entsperren", .it: "sbloccare il tuo diario", .es: "desbloquear tu diario", .pt: "desbloquear o teu diário", .ja: "日記のロックを解除する", .zh: "解锁你的日记"],
+        .lockedTitle: [.en: "Your journal is locked", .fr: "Votre journal est verrouillé", .de: "Dein Journal ist gesperrt", .it: "Il tuo diario è bloccato", .es: "Tu diario está bloqueado", .pt: "O teu diário está bloqueado", .ja: "日記はロックされています", .zh: "你的日记已锁定"],
+        .unlock: [.en: "Unlock", .fr: "Déverrouiller", .de: "Entsperren", .it: "Sblocca", .es: "Desbloquear", .pt: "Desbloquear", .ja: "ロックを解除", .zh: "解锁"],
+        .restorePurchases: [.en: "Restore purchases", .fr: "Restaurer les achats", .de: "Käufe wiederherstellen", .it: "Ripristina acquisti", .es: "Restaurar compras", .pt: "Restaurar compras", .ja: "購入を復元", .zh: "恢复购买"],
+        .purchased: [.en: "Purchased", .fr: "Acheté", .de: "Gekauft", .it: "Acquistato", .es: "Comprado", .pt: "Comprado", .ja: "購入済み", .zh: "已购买"],
+        .general: [.en: "General", .fr: "Général", .de: "Allgemein", .it: "Generale", .es: "General", .pt: "Geral", .ja: "一般", .zh: "通用"],
         .notesFolder: [.en: "Notes folder", .fr: "Dossier des notes", .de: "Notizordner", .it: "Cartella delle note", .es: "Carpeta de notas", .pt: "Pasta das notas", .ja: "ノートのフォルダ", .zh: "笔记文件夹"],
         .chooseFolder: [.en: "Choose folder…", .fr: "Choisir un dossier…", .de: "Ordner wählen…", .it: "Scegli cartella…", .es: "Elegir carpeta…", .pt: "Escolher pasta…", .ja: "フォルダを選択…", .zh: "选择文件夹…"],
         .change: [.en: "Change…", .fr: "Modifier…", .de: "Ändern…", .it: "Cambia…", .es: "Cambiar…", .pt: "Alterar…", .ja: "変更…", .zh: "更改…"],

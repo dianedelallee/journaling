@@ -48,6 +48,15 @@ final class Store: ObservableObject {
     @Published var appearance = Appearance(rawValue: UserDefaults.standard.string(forKey: "appearance") ?? "") ?? .system {
         didSet { UserDefaults.standard.set(appearance.rawValue, forKey: "appearance") }
     }
+    @Published var writingFont = WritingFont(rawValue: UserDefaults.standard.string(forKey: "writingFont") ?? "") ?? .modern {
+        didSet {
+            UserDefaults.standard.set(writingFont.rawValue, forKey: "writingFont")
+            Theme.writingFont = writingFont
+            // Restyle the open page in the new font; the text itself is unchanged.
+            body = Markup.parse(Markup.serialize(body))
+            revision += 1
+        }
+    }
     @Published var tag1 = "" { didSet { scheduleSave() } }
     @Published var tag2 = "" { didSet { scheduleSave() } }
     /// Bumped whenever another page is loaded, so the text view replaces its content.
@@ -122,6 +131,7 @@ final class Store: ObservableObject {
 
     init() {
         L10n.current = language
+        Theme.writingFont = writingFont
         Store.shared = self
         folder = Store.resolveFolder()
         if folder != nil {
