@@ -33,6 +33,7 @@ enum L10n {
         case character, characters, word, words
         case dayWritten, daysWritten, charAverage, charsAverage, dayInARow, daysInARow
         case noteCount, notesCount
+        case notesFolder, chooseFolder, change, showInFinder, welcomeTitle, welcomeBody, saveFailed
     }
 
     static func t(_ key: Key) -> String { table[key]?[current] ?? table[key]?[.en] ?? "" }
@@ -73,5 +74,13 @@ enum L10n {
 
         .noteCount: [.en: "note", .fr: "note", .de: "Notiz", .it: "nota", .es: "nota", .pt: "nota", .ja: "件のノート", .zh: "条笔记"],
         .notesCount: [.en: "notes", .fr: "notes", .de: "Notizen", .it: "note", .es: "notas", .pt: "notas", .ja: "件のノート", .zh: "条笔记"],
+
+        .notesFolder: [.en: "Notes folder", .fr: "Dossier des notes", .de: "Notizordner", .it: "Cartella delle note", .es: "Carpeta de notas", .pt: "Pasta das notas", .ja: "ノートのフォルダ", .zh: "笔记文件夹"],
+        .chooseFolder: [.en: "Choose folder…", .fr: "Choisir un dossier…", .de: "Ordner wählen…", .it: "Scegli cartella…", .es: "Elegir carpeta…", .pt: "Escolher pasta…", .ja: "フォルダを選択…", .zh: "选择文件夹…"],
+        .change: [.en: "Change…", .fr: "Modifier…", .de: "Ändern…", .it: "Cambia…", .es: "Cambiar…", .pt: "Alterar…", .ja: "変更…", .zh: "更改…"],
+        .showInFinder: [.en: "Show in Finder", .fr: "Afficher dans le Finder", .de: "Im Finder zeigen", .it: "Mostra nel Finder", .es: "Mostrar en el Finder", .pt: "Mostrar no Finder", .ja: "Finderで表示", .zh: "在访达中显示"],
+        .welcomeTitle: [.en: "Where should your notes live?", .fr: "Où ranger tes notes ?", .de: "Wo sollen deine Notizen liegen?", .it: "Dove salvare le tue note?", .es: "¿Dónde guardar tus notas?", .pt: "Onde guardar as tuas notas?", .ja: "ノートの保存先", .zh: "笔记保存在哪里？"],
+        .welcomeBody: [.en: "Pick a folder for your journal. Each note is saved there as a plain Markdown file.", .fr: "Choisis un dossier pour ton journal. Chaque note y est enregistrée en simple fichier Markdown.", .de: "Wähle einen Ordner für dein Journal. Jede Notiz wird dort als einfache Markdown-Datei gespeichert.", .it: "Scegli una cartella per il tuo diario. Ogni nota viene salvata lì come semplice file Markdown.", .es: "Elige una carpeta para tu diario. Cada nota se guarda allí como un archivo Markdown.", .pt: "Escolhe uma pasta para o teu diário. Cada nota é guardada lá como um ficheiro Markdown.", .ja: "日記用のフォルダを選んでください。各ノートはMarkdownファイルとして保存されます。", .zh: "为你的日记选择一个文件夹。每条笔记都会以 Markdown 文件保存在那里。"],
+        .saveFailed: [.en: "Can’t save to the notes folder. Choose it again to keep writing.", .fr: "Impossible d’enregistrer dans le dossier des notes. Choisis-le à nouveau pour continuer.", .de: "Speichern im Notizordner nicht möglich. Wähle ihn erneut aus.", .it: "Impossibile salvare nella cartella delle note. Selezionala di nuovo.", .es: "No se puede guardar en la carpeta de notas. Vuelve a elegirla.", .pt: "Não é possível guardar na pasta das notas. Escolhe-a de novo.", .ja: "ノートのフォルダに保存できません。もう一度選択してください。", .zh: "无法保存到笔记文件夹。请重新选择。"],
     ]
 }

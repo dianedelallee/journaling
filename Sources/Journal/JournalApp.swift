@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct JournalApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var store = Store()
 
     var body: some Scene {
@@ -53,8 +54,34 @@ struct SettingsView: View {
             Picker(L10n.t(.language), selection: $store.language) {
                 ForEach(Language.allCases) { Text($0.nativeName).tag($0) }
             }
+            LabeledContent(L10n.t(.notesFolder)) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(store.folder.map { ($0.path as NSString).abbreviatingWithTildeInPath } ?? "—")
+                        .lineLimit(1).truncationMode(.middle)
+                    HStack {
+                        Button(L10n.t(.change)) { store.chooseFolder() }
+                        Button(L10n.t(.showInFinder)) { store.showFolderInFinder() }
+                            .disabled(store.folder == nil)
+                    }
+                }
+            }
         }
         .padding(24)
-        .frame(width: 320)
+        .frame(width: 420)
+    }
+}
+
+/// Single-window app: closing the page quits, so there is never a running app with no window.
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+
+    // After a failed save the text only exists on screen: stay open until a folder is picked again.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        MainActor.assumeIsolated {
+            guard let store = Store.shared, store.hasUnsavedText else { return .terminateNow }
+            NSSound.beep()
+            store.chooseFolder()
+            return store.hasUnsavedText ? .terminateCancel : .terminateNow
+        }
     }
 }

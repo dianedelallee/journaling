@@ -22,9 +22,15 @@ struct NoteInfo: Hashable {
 
 @MainActor
 final class Store: ObservableObject {
-    static let folder = ProcessInfo.processInfo.environment["JOURNAL_DIR"].map { URL(fileURLWithPath: $0, isDirectory: true) }
-        ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("journaling", isDirectory: true)
     nonisolated static let dailyLife = "Daily life"
+
+    /// For the app delegate, which must not let the app quit while text is unsaved.
+    static weak var shared: Store?
+
+    /// The folder the person picked for their notes; nil until they pick one.
+    @Published private(set) var folder: URL?
+    /// Set when a save fails (folder moved, access lost); the unsaved text is kept until a folder is picked again.
+    @Published private(set) var folderProblem = false
 
     @Published private(set) var selection: Selection = .page(1)
     @Published private(set) var day: Date = Store.today
@@ -113,8 +119,12 @@ final class Store: ObservableObject {
 
     init() {
         L10n.current = language
-        scanIndex()
-        openDay(Store.today)
+        Store.shared = self
+        folder = Store.resolveFolder()
+        if folder != nil {
+            scanIndex()
+            openDay(Store.today)
+        }
         let center = NotificationCenter.default
         center.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.save() }
@@ -130,6 +140,7 @@ final class Store: ObservableObject {
     // MARK: Navigation
 
     func openDay(_ date: Date, page target: Int? = nil) {
+        guard !folderProblem else { return }  // keep unsaved text on screen until the folder is back
         save()
         day = Calendar.current.startOfDay(for: date)
         let found = existingPages(of: day)
@@ -140,6 +151,7 @@ final class Store: ObservableObject {
     func open(_ note: NoteInfo) { openDay(note.date, page: note.page) }
 
     func openPage(_ number: Int) {
+        guard !folderProblem else { return }
         save()
         loading = true
         defer { loading = false }
@@ -155,17 +167,20 @@ final class Store: ObservableObject {
     }
 
     func showTracker() {
+        guard !folderProblem else { return }
         save()
         selection = .tracker
     }
 
     func showTag(_ tag: String) {
+        guard !folderProblem else { return }
         save()
         selection = .tag(tag)
     }
 
     /// Adds a blank page to the day shown and opens it.
     func addPage() {
+        guard folder != nil, !folderProblem else { return }
         save()
         // Persist the pages shown so far so numbering stays stable on disk.
         for number in pages where readEntry(day, number) == nil {
@@ -227,7 +242,7 @@ final class Store: ObservableObject {
 
     func save() {
         saveTask?.cancel()
-        guard dirty else { return }
+        guard dirty, folder != nil, !folderProblem else { return }
         dirty = false
         let entry = Entry(tag1: tag1, tag2: tag2, body: Markup.serialize(body))
         // Don't create files for pages where nothing was written.
@@ -246,15 +261,87 @@ final class Store: ObservableObject {
     private static func indexKey(_ key: String, _ page: Int) -> String { "\(key)#\(page)" }
 
     private func write(_ entry: Entry, _ day: Date, _ number: Int) {
+        guard let folder else { return }
         let url = fileURL(day, number)
         do {
-            try FileManager.default.createDirectory(at: Store.folder, withIntermediateDirectories: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try entry.serialized.write(to: url, atomically: true, encoding: .utf8)
             let key = Store.keyFormatter.string(from: day)
             index[Store.indexKey(key, number)] = entry.info(key: key, page: number)
         } catch {
             NSLog("Journal: failed to save \(url.path): \(error)")
+            // Keep the text in memory and ask for the folder again rather than dropping it.
+            dirty = true
+            folderProblem = true
         }
+    }
+
+    // MARK: Notes folder
+
+    private static let bookmarkKey = "notesFolderBookmark"
+
+    /// The real home folder; inside the sandbox `homeDirectoryForCurrentUser` is the app container.
+    private static var realHome: URL {
+        if let pw = getpwuid(getuid()), let dir = pw.pointee.pw_dir {
+            return URL(fileURLWithPath: String(cString: dir), isDirectory: true)
+        }
+        return FileManager.default.homeDirectoryForCurrentUser
+    }
+
+    private static func resolveFolder() -> URL? {
+        if let override = ProcessInfo.processInfo.environment["JOURNAL_DIR"] {
+            return URL(fileURLWithPath: override, isDirectory: true)
+        }
+        guard let data = UserDefaults.standard.data(forKey: bookmarkKey) else { return nil }
+        var stale = false
+        guard let url = try? URL(resolvingBookmarkData: data, options: .withSecurityScope, relativeTo: nil, bookmarkDataIsStale: &stale)
+        else { return nil }
+        // Kept open for the app's lifetime. If access is refused, ask for the folder again
+        // rather than showing an empty journal.
+        guard url.startAccessingSecurityScopedResource(),
+              (try? FileManager.default.contentsOfDirectory(atPath: url.path)) != nil,
+              FileManager.default.isWritableFile(atPath: url.path)
+        else { return nil }
+        if stale { saveBookmark(for: url) }
+        return url
+    }
+
+    private static func saveBookmark(for url: URL) {
+        if let data = try? url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil) {
+            UserDefaults.standard.set(data, forKey: bookmarkKey)
+        }
+    }
+
+    /// Asks for the notes folder, then loads it. Unsaved text goes to the new folder.
+    func chooseFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.prompt = L10n.t(.chooseFolder)
+        panel.message = L10n.t(.welcomeBody)
+        let suggested = Store.realHome.appendingPathComponent("journaling", isDirectory: true)
+        panel.directoryURL = FileManager.default.fileExists(atPath: suggested.path) ? suggested : Store.realHome
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+
+        if !folderProblem { save() }  // flush the current page to the old folder first
+        _ = url.startAccessingSecurityScopedResource()
+        Store.saveBookmark(for: url)
+        let hadFolder = folder != nil
+        folder = url
+        folderProblem = false
+        save()  // pending text, if a save had failed
+        scanIndex()
+        openDay(hadFolder ? day : Store.today)
+    }
+
+    /// True when a save failed and the text on screen exists nowhere else.
+    var hasUnsavedText: Bool { folderProblem && dirty }
+
+    func showFolderInFinder() {
+        guard let folder else { return }
+        NSWorkspace.shared.activateFileViewerSelecting([folder])
     }
 
     private func readEntry(_ day: Date, _ number: Int) -> Entry? {
@@ -267,11 +354,12 @@ final class Store: ObservableObject {
     /// Page 1 is `yyyy-MM-dd.md`, later pages `yyyy-MM-dd-2.md`, `-3`, …
     private func fileURL(_ day: Date, _ number: Int) -> URL {
         let key = Store.keyFormatter.string(from: day)
-        return Store.folder.appendingPathComponent(number == 1 ? "\(key).md" : "\(key)-\(number).md")
+        return (folder ?? URL(fileURLWithPath: "/nonexistent")).appendingPathComponent(number == 1 ? "\(key).md" : "\(key)-\(number).md")
     }
 
     private func journalFiles() -> [(key: String, page: Int)] {
-        let names = (try? FileManager.default.contentsOfDirectory(atPath: Store.folder.path)) ?? []
+        guard let folder else { return [] }
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
         return names.compactMap { name in
             guard name.hasSuffix(".md") else { return nil }
             let stem = String(name.dropLast(3))

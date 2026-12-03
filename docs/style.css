@@ -1,0 +1,9 @@
+:root { --paper: #F6F1E4; --ink: #34302B; --rule: #C9BFAB; }
+@media (prefers-color-scheme: dark) { :root { --paper: #000; --ink: #EFE7D4; --rule: #5f5a50; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+main { max-width: 640px; margin: 48px auto; padding: 32px 24px; border: 1px solid var(--rule); }
+h1 { font-weight: 500; font-size: 26px; margin-top: 0; }
+h2 { font-weight: 500; font-size: 18px; margin-top: 32px; }
+a { color: inherit; }
+footer { margin-top: 40px; font-size: 13px; opacity: .6; }
+@media (max-width: 680px) { main { margin: 16px; } }

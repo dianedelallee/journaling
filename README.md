@@ -23,13 +23,15 @@ Requires macOS 14+ and the Swift toolchain (Xcode or the Command Line Tools).
 open build/Journal.app
 ```
 
+`build.sh` makes a sandboxed, ad-hoc signed app for local use. The icon is drawn by `scripts/make-icon.swift`. Store material (listing draft, screenshots) is in `appstore/`, and the support and privacy pages are in `docs/`.
+
 ## Where notes live
 
-Notes are plain Markdown files in `~/journaling/`, one per note:
+On first launch the app asks for a folder (it runs in the App Sandbox, so it can only use a folder you pick). You can change it later in Settings (⌘,). Notes are plain Markdown files, one per note:
 
 ```
-~/journaling/2026-12-03.md      # first note of the day
-~/journaling/2026-12-03-2.md    # second note
+2026-12-03.md      # first note of the day
+2026-12-03-2.md    # second note
 ```
 
 Each file starts with the two tags, followed by the text:
