@@ -10,6 +10,7 @@ struct SettingsSheet: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     section(L10n.t(.writing)) {
@@ -41,6 +42,7 @@ struct SettingsSheet: View {
                     }
                     divider
                     section(L10n.t(.plusTitle)) {
+                        Color.clear.frame(height: 0).id("plus")
                         Text(L10n.t(.plusSubtitle)).font(sans(12)).foregroundStyle(ink.opacity(0.6))
                         VStack(spacing: 10) {
                             SyncCard(purchases: purchases)
@@ -73,6 +75,11 @@ struct SettingsSheet: View {
                     }
                 }
                 .padding(.bottom, 24)
+            }
+            .onAppear {
+                // App Review screenshot of the in-app purchases.
+                if ProcessInfo.processInfo.environment["JOURNAL_SCREEN"] == "plus" { proxy.scrollTo("plus", anchor: .top) }
+            }
             }
             .background(paperColor.ignoresSafeArea())
             .navigationTitle(L10n.t(.settings))

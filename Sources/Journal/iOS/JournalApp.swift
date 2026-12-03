@@ -171,12 +171,12 @@ struct RootView: View {
         }
     }
 
-    /// `JOURNAL_SCREEN=tracker|tag|settings|sidebar|edit|pdf|sync-on|sync-off|demo` opens a screen directly (screenshots).
+    /// `JOURNAL_SCREEN=tracker|tag|settings|plus|sidebar|edit|pdf|sync-on|sync-off|demo` opens a screen directly (screenshots).
     private func openRequestedScreen() {
         switch ProcessInfo.processInfo.environment["JOURNAL_SCREEN"] {
         case "tracker": store.showTracker()
         case "tag": store.showTag(Store.dailyLife)
-        case "settings": DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { model.showSettings = true }
+        case "settings", "plus": DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { model.showSettings = true }
         case "demo": playDemo()
         case "sync-on": Task { await CloudSync.shared.setEnabled(true) }  // with JOURNAL_CLOUD_DIR, for tests
         case "sync-off": Task { await CloudSync.shared.setEnabled(false) }

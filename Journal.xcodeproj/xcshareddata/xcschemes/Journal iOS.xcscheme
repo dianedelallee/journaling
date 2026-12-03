@@ -15,7 +15,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A10000000000000000000060"
-               BuildableName = "Journal.app"
+               BuildableName = "Daily Journaling.app"
                BlueprintName = "Journal iOS"
                ReferencedContainer = "container:Journal.xcodeproj">
             </BuildableReference>
@@ -45,7 +45,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A10000000000000000000060"
-            BuildableName = "Journal.app"
+            BuildableName = "Daily Journaling.app"
             BlueprintName = "Journal iOS"
             ReferencedContainer = "container:Journal.xcodeproj">
          </BuildableReference>
@@ -65,7 +65,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A10000000000000000000060"
-            BuildableName = "Journal.app"
+            BuildableName = "Daily Journaling.app"
             BlueprintName = "Journal iOS"
             ReferencedContainer = "container:Journal.xcodeproj">
          </BuildableReference>
