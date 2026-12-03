@@ -99,6 +99,8 @@ struct SettingsView: View {
         .frame(width: 580)
         .background(paperColor)
         .tint(ink)
+        // Products may not have loaded at launch (offline, StoreKit test session starting): try again here.
+        .task { if purchases.products.isEmpty { await purchases.loadProducts() } }
     }
 
     private var divider: some View {

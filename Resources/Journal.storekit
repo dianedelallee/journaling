@@ -1,14 +1,18 @@
 {
-  "identifier" : "6E1B7C2A-4F1D-4C8E-9A51-0B3D2E7F9C10",
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [ ]
+  },
+  "identifier" : "6E1B7C2A",
   "nonRenewingSubscriptions" : [ ],
   "products" : [
     {
       "displayPrice" : "2.0",
       "familyShareable" : true,
-      "internalID" : "6E1B7C2A-0001-0000-0000-000000000001",
+      "internalID" : "6743910001",
       "localizations" : [
         { "description" : "A daily reminder and a question to start writing.", "displayName" : "Reminders & daily questions", "locale" : "en_US" },
-        { "description" : "Un rappel quotidien et une question pour commencer à écrire.", "displayName" : "Rappels et questions du jour", "locale" : "fr" }
+        { "description" : "Un rappel quotidien et une question pour commencer à écrire.", "displayName" : "Rappels et questions du jour", "locale" : "fr_FR" }
       ],
       "productID" : "com.dianedelallee.journaling.reminders",
       "referenceName" : "Reminders",
@@ -17,10 +21,10 @@
     {
       "displayPrice" : "2.0",
       "familyShareable" : true,
-      "internalID" : "6E1B7C2A-0002-0000-0000-000000000002",
+      "internalID" : "6743910002",
       "localizations" : [
         { "description" : "Lock the app with Touch ID or your password.", "displayName" : "Touch ID lock", "locale" : "en_US" },
-        { "description" : "Verrouillez l’app avec Touch ID ou votre mot de passe.", "displayName" : "Verrouillage Touch ID", "locale" : "fr" }
+        { "description" : "Verrouillez l’app avec Touch ID ou votre mot de passe.", "displayName" : "Verrouillage Touch ID", "locale" : "fr_FR" }
       ],
       "productID" : "com.dianedelallee.journaling.lock",
       "referenceName" : "Lock",
@@ -29,10 +33,10 @@
     {
       "displayPrice" : "5.0",
       "familyShareable" : true,
-      "internalID" : "6E1B7C2A-0003-0000-0000-000000000003",
+      "internalID" : "6743910003",
       "localizations" : [
         { "description" : "Your journal on iPhone, iPad and Mac, synced with iCloud.", "displayName" : "iPhone & iPad sync", "locale" : "en_US" },
-        { "description" : "Votre journal sur iPhone, iPad et Mac, synchronisé avec iCloud.", "displayName" : "Synchro iPhone et iPad", "locale" : "fr" }
+        { "description" : "Votre journal sur iPhone, iPad et Mac, synchronisé avec iCloud.", "displayName" : "Synchro iPhone et iPad", "locale" : "fr_FR" }
       ],
       "productID" : "com.dianedelallee.journaling.sync",
       "referenceName" : "Sync",
@@ -40,8 +44,10 @@
     }
   ],
   "settings" : {
+    "_failTransactionsEnabled" : false,
     "_locale" : "fr_CH",
-    "_storefront" : "CHE"
+    "_storefront" : "CHE",
+    "_storeKitErrors" : [ ]
   },
   "subscriptionGroups" : [ ],
   "version" : { "major" : 4, "minor" : 0 }

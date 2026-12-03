@@ -19,7 +19,7 @@ A tiny macOS app for daily journaling, inspired by the Midori MD notebook: cream
 
 ## Build
 
-Requires macOS 14+ and the Swift toolchain (Xcode or the Command Line Tools).
+Requires macOS 14+ and Xcode. Open `Journal.xcodeproj` (not the folder) and run with ⌘R; the scheme uses `Resources/Journal.storekit` to test purchases.
 
 ```sh
 ./build.sh

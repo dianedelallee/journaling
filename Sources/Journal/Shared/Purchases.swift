@@ -47,9 +47,14 @@ final class Purchases: ObservableObject {
                 await self?.refresh()
             }
         }
-        Task {
-            await refresh()
-            await loadProducts()
+        Task { await loadProducts() }
+        Task { await refresh() }
+        // Say so when the App Store never answers, instead of showing empty prices forever.
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(10))
+            guard let self, self.products.isEmpty, self.message == nil else { return }
+            self.message = "App Store did not answer. Check your connection."
+            print("[Plus] products still empty after 10 s")
         }
     }
 
@@ -57,12 +62,16 @@ final class Purchases: ObservableObject {
 
     func loadProducts() async {
         guard override == nil else { return }
+        print("[Plus] loading products", PlusFeature.onSale.map(\.productID))
         do {
             let list = try await Product.products(for: PlusFeature.onSale.map(\.productID))
+            print("[Plus] App Store returned", list.map { "\($0.id) \($0.displayPrice)" })
+            if list.isEmpty { message = "App Store: no products found." }
             products = Dictionary(uniqueKeysWithValues: list.compactMap { product in
                 PlusFeature(productID: product.id).map { ($0, product) }
             })
         } catch {
+            print("[Plus] loading failed:", error)
             message = error.localizedDescription
         }
     }
