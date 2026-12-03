@@ -17,6 +17,11 @@ struct JournalApp: App {
                 Button(L10n.t(.newNote)) { store.addPage() }
                     .keyboardShortcut("n", modifiers: .command)
             }
+            CommandGroup(after: .newItem) {
+                Button(L10n.t(.exportPDF)) { store.exportPDF() }
+                    .keyboardShortcut("e", modifiers: .command)
+                    .disabled(!store.canExportPDF)
+            }
             CommandMenu(L10n.t(.format)) {
                 Button(L10n.t(.bold)) { NSApp.sendAction(Selector(("toggleJournalBold:")), to: nil, from: nil) }
                     .keyboardShortcut("b", modifiers: .command)

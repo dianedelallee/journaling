@@ -3,26 +3,142 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Journaling — Support</title>
+  <title>Journaling — a quiet page for every day</title>
+  <meta name="description" content="A tiny Mac journaling app inspired by Japanese dot-grid notebooks. Today's page opens with the app, your notes stay plain Markdown files on your Mac.">
+  <meta property="og:title" content="Journaling — a quiet page for every day">
+  <meta property="og:description" content="A calm dot-grid notebook for your Mac.">
+  <meta property="og:image" content="https://www.fatalement.com/journaling/images/1-page.jpg">
+  <link rel="icon" href="images/icon.png">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<main>
+<body class="landing">
+
+<header class="hero">
+  <img class="icon" src="images/icon.png" width="112" height="112" alt="Journaling app icon">
   <h1>Journaling</h1>
-  <p>A tiny Mac app for daily journaling, inspired by the Midori MD notebook.</p>
+  <p class="tagline">A quiet page for every day.</p>
+  <p class="lead">A tiny Mac app inspired by Japanese dot-grid notebooks. Open it, and today's page is already there.</p>
+  <p class="actions">
+    <span class="badge">Coming soon to the Mac App Store</span>
+    <a class="link" href="https://github.com/dianedelallee/journaling">Source on GitHub →</a>
+  </p>
+</header>
 
-  <h2>Where are my notes?</h2>
-  <p>In the folder you picked on first launch. Each note is a plain Markdown file named after its date
-  (for example <code>2026-12-03.md</code>). You can see or change the folder in <strong>Settings</strong> (⌘,).</p>
+<section class="window">
+  <video src="images/preview.mp4" poster="images/poster.jpg" autoplay muted loop playsinline aria-label="Journaling in use: writing today's note, formatting text, the year tracker and dark mode"></video>
+</section>
 
+<section class="feature">
+  <div class="text">
+    <p class="kicker">01 · Today</p>
+    <h2>Today's page, ready when you are.</h2>
+    <p>Two small tag boxes and the date sit at the top of the page, like in a paper journal. Write as much as you like, add another note for the day with ⌘N.</p>
+  </div>
+  <img src="images/1-page.jpg" alt="Today's page with a short note on cream dot-grid paper" loading="lazy">
+</section>
+
+<section class="feature reverse">
+  <div class="text">
+    <p class="kicker">02 · Formatting</p>
+    <h2>Just enough formatting.</h2>
+    <p>Select a few words and a small bar appears: <strong>bold</strong>, <em>italic</em>, <u>underline</u>, <s>strikethrough</s>. Nothing more, so the page stays calm.</p>
+  </div>
+  <img src="images/2-format.jpg" alt="Selected text with the floating format bar" loading="lazy">
+</section>
+
+<section class="feature">
+  <div class="text">
+    <p class="kicker">03 · Tracker</p>
+    <h2>Watch the habit grow.</h2>
+    <p>A year at a glance: every day you write your Daily life note, a square fills in. Below it, the days written, the average length and your current streak.</p>
+  </div>
+  <img src="images/3-tracker.jpg" alt="The year tracker grid with filled days" loading="lazy">
+</section>
+
+<section class="feature reverse">
+  <div class="text">
+    <p class="kicker">04 · Tags</p>
+    <h2>Find any note by tag.</h2>
+    <p>Each note has two tags. Every tag gets its own page in the sidebar, listing its notes day by day.</p>
+  </div>
+  <img src="images/4-tags.jpg" alt="A tag page listing notes by day" loading="lazy">
+</section>
+
+<section class="feature">
+  <div class="text">
+    <p class="kicker">05 · Night</p>
+    <h2>Beautiful at night, too.</h2>
+    <p>In dark mode the paper turns black and the ink turns cream. It follows your Mac's appearance.</p>
+  </div>
+  <img src="images/5-dark.jpg" alt="Dark mode: cream text on black dot-grid paper" loading="lazy">
+</section>
+
+<section class="pdf">
+  <div class="text">
+    <p class="kicker">06 · PDF</p>
+    <h2>Print a page, keep a year.</h2>
+    <p>Export any note or your tracker as an A5 PDF (⌘E), in the same notebook style, ready to print or share.</p>
+  </div>
+  <div class="sheets">
+    <img src="images/pdf-note.jpg" alt="A note exported as an A5 PDF" loading="lazy">
+    <img src="images/pdf-tracker.jpg" alt="The tracker exported as an A5 PDF" loading="lazy">
+  </div>
+</section>
+
+<section class="grid">
+  <div class="card">
+    <h3>Your notes are files</h3>
+    <p>Every note is a plain Markdown file in a folder you choose. Read them with any app, back them up, sync them with iCloud Drive.</p>
+  </div>
+  <div class="card">
+    <h3>Private by design</h3>
+    <p>No account, no tracking, no network. Nothing you write leaves your Mac. <a href="privacy.html">Privacy policy</a></p>
+  </div>
+  <div class="card">
+    <h3>Eight languages</h3>
+    <p>English, Français, Deutsch, Italiano, Español, Português, 日本語, 中文. Change it in Settings (⌘,).</p>
+  </div>
+</section>
+
+<section class="help" id="help">
   <h2>Shortcuts</h2>
-  <p>⌘N new note · ⌘B bold · ⌘I italic · ⌘U underline · ⇧⌘X strikethrough ·
-  ⌘[ / ⌘] previous / next day · ⌘T today · ⌘0 tracker</p>
+  <table class="keys">
+    <tr><td>⌘N</td><td>New note for the day</td></tr>
+    <tr><td>⌘E</td><td>Export as PDF</td></tr>
+    <tr><td>⌘B · ⌘I · ⌘U · ⇧⌘X</td><td>Bold · italic · underline · strikethrough</td></tr>
+    <tr><td>⌘[ · ⌘]</td><td>Previous · next day</td></tr>
+    <tr><td>⌘T</td><td>Today</td></tr>
+    <tr><td>⌘0</td><td>Tracker</td></tr>
+    <tr><td>⌘,</td><td>Settings: language and notes folder</td></tr>
+  </table>
+
+  <h2>Questions</h2>
+  <details>
+    <summary>Where are my notes?</summary>
+    <p>In the folder you picked on first launch. Each note is a Markdown file named after its date, for example <code>2026-12-03.md</code>, then <code>2026-12-03-2.md</code> for a second note that day. Open <strong>Settings</strong> (⌘,) to see the folder, show it in Finder or pick another one.</p>
+  </details>
+  <details>
+    <summary>Can I sync my journal between Macs?</summary>
+    <p>Yes: choose a folder inside iCloud Drive (or any synced folder) as your notes folder.</p>
+  </details>
+  <details>
+    <summary>The app says it can't save.</summary>
+    <p>The notes folder was moved, renamed or is no longer reachable. Your text stays on screen; click <strong>Choose folder</strong> and select it again.</p>
+  </details>
+  <details>
+    <summary>What counts for the tracker?</summary>
+    <p>A day fills in when its Daily life note (the first note of the day) has some writing in it.</p>
+  </details>
 
   <h2>Contact</h2>
-  <p>Questions or bugs: <a href="https://github.com/dianedelallee/journaling/issues">open an issue on GitHub</a>.</p>
+  <p>A question, a bug, an idea? <a href="https://github.com/dianedelallee/journaling/issues">Open an issue on GitHub</a>.</p>
+</section>
 
-  <footer><a href="privacy.html">Privacy policy</a></footer>
-</main>
+<footer class="site">
+  <span>© 2026 Diane Delallée</span>
+  <a href="privacy.html">Privacy policy</a>
+  <a href="https://github.com/dianedelallee/journaling">GitHub</a>
+</footer>
+
 </body>
 </html>

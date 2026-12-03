@@ -42,6 +42,20 @@ struct ContentView: View {
             .padding(.horizontal, 26)
             .padding(.top, 34)
             .padding(.bottom, 26)
+            .overlay(alignment: .topTrailing) {
+                if store.canExportPDF {
+                    Button(action: store.exportPDF) {
+                        Image(systemName: "arrow.down.doc").font(.system(size: 12))
+                            .foregroundStyle(ink.opacity(0.6))
+                            .frame(width: 24, height: 22)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(L10n.t(.exportPDF) + " (⌘E)")
+                    .padding(.top, 7)
+                    .padding(.trailing, 22)
+                }
+            }
         }
     }
 

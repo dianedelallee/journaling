@@ -3,6 +3,8 @@ import SwiftUI
 /// Year-at-a-glance grid: one column per month, one row per day; a cell fills once something was written that day.
 struct TrackerPage: View {
     @ObservedObject var store: Store
+    /// PDF export: no year arrows.
+    var printing = false
 
     private var months: [String] {
         // CJK short month names ("1月") are too wide for a cell; plain numbers read naturally.
@@ -19,9 +21,9 @@ struct TrackerPage: View {
             Color.clear
         } right: {
             HStack(spacing: 8) {
-                yearButton("chevron.left") { store.trackerYear -= 1 }
+                if !printing { yearButton("chevron.left") { store.trackerYear -= 1 } }
                 Text(String(store.trackerYear)).font(sans(12)).foregroundStyle(ink)
-                yearButton("chevron.right") { store.trackerYear += 1 }
+                if !printing { yearButton("chevron.right") { store.trackerYear += 1 } }
             }
         } content: {
             GeometryReader { geo in

@@ -339,6 +339,29 @@ final class Store: ObservableObject {
     /// True when a save failed and the text on screen exists nowhere else.
     var hasUnsavedText: Bool { folderProblem && dirty }
 
+    // MARK: PDF export
+
+    /// The open note and the tracker can be exported; tag lists cannot.
+    var canExportPDF: Bool {
+        if case .tag = selection { return false }
+        return folder != nil
+    }
+
+    func exportPDF() {
+        guard canExportPDF else { return }
+        switch selection {
+        case .page:
+            save()
+            let key = Store.keyFormatter.string(from: day)
+            let name = tag1.isEmpty ? key : "\(key) \(tag1)"
+            PDFExport.save(PDFExport.note(tag1: tag1, tag2: tag2, date: displayDate, body: body), suggestedName: name + ".pdf")
+        case .tracker:
+            PDFExport.save(PDFExport.tracker(store: self), suggestedName: "\(L10n.t(.tracker)) \(trackerYear).pdf")
+        case .tag:
+            break
+        }
+    }
+
     func showFolderInFinder() {
         guard let folder else { return }
         NSWorkspace.shared.activateFileViewerSelecting([folder])

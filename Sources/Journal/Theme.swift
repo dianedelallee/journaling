@@ -15,7 +15,7 @@ enum Theme {
         return NSFont(name: name, size: size) ?? NSFont.systemFont(ofSize: size, weight: bold ? .semibold : .regular)
     }
 
-    static var paragraph: NSParagraphStyle {
+    static func paragraph(lineHeight: CGFloat = lineHeight) -> NSParagraphStyle {
         let style = NSMutableParagraphStyle()
         style.minimumLineHeight = lineHeight
         style.maximumLineHeight = lineHeight
@@ -28,11 +28,11 @@ enum Theme {
         return NSFont(name: name, size: size) ?? NSFontManager.shared.convert(sans(size, bold: bold), toHaveTrait: .italicFontMask)
     }
 
-    static func attributes(_ style: TextStyle = []) -> [NSAttributedString.Key: Any] {
+    static func attributes(_ style: TextStyle = [], size: CGFloat = bodySize, lineHeight: CGFloat = lineHeight) -> [NSAttributedString.Key: Any] {
         var attrs: [NSAttributedString.Key: Any] = [
-            .font: sans(bodySize, bold: style.contains(.bold), italic: style.contains(.italic)),
+            .font: sans(size, bold: style.contains(.bold), italic: style.contains(.italic)),
             .foregroundColor: ink,
-            .paragraphStyle: paragraph,
+            .paragraphStyle: paragraph(lineHeight: lineHeight),
         ]
         if style.contains(.underline) { attrs[.underlineStyle] = NSUnderlineStyle.single.rawValue }
         if style.contains(.strikethrough) { attrs[.strikethroughStyle] = NSUnderlineStyle.single.rawValue }
