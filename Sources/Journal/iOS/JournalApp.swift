@@ -155,12 +155,29 @@ struct RootView: View {
         }
     }
 
-    /// `JOURNAL_SCREEN=tracker|tag|settings|sidebar|edit|pdf|sync-on|sync-off` opens a screen directly (screenshots).
+    /// App preview video: walks through the app by itself while the simulator records.
+    private func playDemo() {
+        Task { @MainActor in
+            func wait(_ seconds: Double) async { try? await Task.sleep(for: .seconds(seconds)) }
+            await wait(3.5)
+            store.shift(days: -1); await wait(2)
+            store.goToToday(); await wait(1.5)
+            model.showMenu = true; await wait(2.5)
+            model.showMenu = false; store.showTracker(); await wait(3.5)
+            store.showTag(Store.dailyLife); await wait(3)
+            store.goToToday(); await wait(1)
+            store.appearance = .dark; await wait(3)
+            store.appearance = .light; await wait(2)
+        }
+    }
+
+    /// `JOURNAL_SCREEN=tracker|tag|settings|sidebar|edit|pdf|sync-on|sync-off|demo` opens a screen directly (screenshots).
     private func openRequestedScreen() {
         switch ProcessInfo.processInfo.environment["JOURNAL_SCREEN"] {
         case "tracker": store.showTracker()
         case "tag": store.showTag(Store.dailyLife)
         case "settings": DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { model.showSettings = true }
+        case "demo": playDemo()
         case "sync-on": Task { await CloudSync.shared.setEnabled(true) }  // with JOURNAL_CLOUD_DIR, for tests
         case "sync-off": Task { await CloudSync.shared.setEnabled(false) }
         case "sidebar": DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { model.showMenu = true }

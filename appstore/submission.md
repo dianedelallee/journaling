@@ -115,7 +115,7 @@ FR : `journal intime,carnet,quotidien,notes,écriture,points,tracker,habitude,ma
 
 ### Screenshots (2880 × 1800, up to 10)
 
-Upload in order 1 → 6 (5 is the day / night split, 6 the handwriting font):
+Upload in order 1 → 7 (5 is the day / night split, 6 the handwriting font, 7 sync between Mac and iPhone):
 - EN: `appstore/screenshots/en/`
 - FR: `appstore/screenshots/fr/`
 
@@ -174,7 +174,7 @@ For each product, set the price in Switzerland (CHF); App Store Connect fills in
 | Sync, description | Your notes on Mac, iPhone and iPad, synced by iCloud. | Vos notes sur Mac, iPhone et iPad, via iCloud. |
 
 - **Family Sharing:** your choice, per product. Turning it on is a nice gesture and can't be undone.
-- **Review screenshot** (required for each product): a screenshot of Settings showing Journaling Plus. Take it from the app, or use `docs/images/plus.jpg`.
+- **Review screenshot** (required for each product): a screenshot of Settings showing Journaling Plus with its three cards. Take it from the app run in Xcode (⌘R), where the prices show.
 - **Review notes:** "Settings (⌘,) → Journaling Plus. Buy, then toggle on."
 
 ### Submit them with the app
@@ -206,15 +206,77 @@ Before each new upload, bump `CURRENT_PROJECT_VERSION` (build number), and `MARK
 The iOS app is the `Journal iOS` target in the same project, with the same bundle ID (`com.dianedelallee.journaling`). That makes it a **universal purchase**: one App Store record, and the extras bought on the Mac also unlock on iPhone and iPad (and the other way round).
 
 1. App Store Connect → the Journaling app → in the left column, next to the platforms, click **+ → iOS**. This adds an *iOS App 1.0* version to the same record.
-2. On the iOS version page, reuse the texts from section 5. Two lines differ:
-   - Description, lock: "App lock: unlock the app with Face ID, Touch ID or your passcode" / "Verrouillage de l'app : déverrouillez l'app avec Face ID, Touch ID ou votre code".
-   - Notes: "Your notes are Markdown files on your device, in the Files app under Journaling." / "Vos notes sont des fichiers Markdown sur votre appareil, dans l'app Fichiers, dossier Journaling."
+2. On the iOS version page, reuse the promotional text, keywords and URLs from section 5 (in the promotional text, "for your Mac" becomes "for your iPhone and iPad" / "pour votre iPhone et iPad"). Use this description and these review notes:
+
+**Description EN**
+
+```
+Journaling is a quiet place to write every day.
+
+Open the app and today's page is already there, on cream dot-grid paper inspired by Japanese notebooks. Two small tag boxes and the date sit at the top of the page, like in a paper journal. Nothing else gets in the way.
+
+• Today's page, ready the moment you open the app
+• Several notes per day, each with two tags
+• Just enough formatting: bold, italic, underline, strikethrough, right above the keyboard
+• A year tracker that fills in as you write your daily notes, with your streak and average length
+• Find any note by tag
+• Export a note or your tracker as an A5 PDF, ready to print or share
+• Live character and word count
+• Day or night: cream paper or black paper, your choice in Settings
+• Three fonts for your notes: modern, handwriting or typewriter
+• Available in English, French, German, Italian, Spanish, Portuguese, Japanese and Chinese
+
+Your notes are yours. They are plain Markdown files on your device, in the Files app under Journaling. No account, no tracking.
+
+Journaling Plus, optional one-time purchases (no subscription):
+• Sync with iCloud: the same notes on your iPhone, iPad and Mac, kept as plain files in iCloud Drive
+• Reminders & daily questions: a gentle reminder at the time you choose, and a question on today's empty page
+• App lock: unlock the app with Face ID, Touch ID or your passcode
+```
+
+**Description FR**
+
+```
+Journaling est un endroit calme pour écrire chaque jour.
+
+Ouvrez l'app : la page du jour est déjà là, sur un papier crème à points inspiré des carnets japonais. Deux petites cases pour vos tags et la date en haut de la page, comme dans un vrai carnet. Rien d'autre ne vient vous distraire.
+
+• La page du jour, prête dès l'ouverture
+• Plusieurs notes par jour, chacune avec deux tags
+• Juste ce qu'il faut de mise en forme : gras, italique, souligné, barré, juste au-dessus du clavier
+• Un tracker annuel qui se remplit au fil de vos notes du quotidien, avec votre série et la longueur moyenne
+• Retrouvez chaque note par tag
+• Exportez une note ou votre tracker en PDF A5, prêt à imprimer ou à partager
+• Nombre de caractères et de mots en direct
+• Jour ou nuit : papier crème ou papier noir, au choix dans les réglages
+• Trois polices pour vos notes : moderne, manuscrite ou machine à écrire
+• Disponible en français, anglais, allemand, italien, espagnol, portugais, japonais et chinois
+
+Vos notes vous appartiennent. Ce sont des fichiers Markdown sur votre appareil, dans l'app Fichiers, dossier Journaling. Pas de compte, pas de suivi.
+
+Journaling Plus, des achats uniques facultatifs (sans abonnement) :
+• Synchronisation iCloud : les mêmes notes sur votre iPhone, iPad et Mac, en fichiers simples dans iCloud Drive
+• Rappels et questions du jour : un rappel à l'heure de votre choix, et une question sur la page du jour encore vide
+• Verrouillage de l'app : déverrouillez l'app avec Face ID, Touch ID ou votre code
+```
+
+**Review notes (iOS)**
+
+```
+Journaling has no account. Today's page opens at launch; just start typing.
+
+The list of notes, tags and the tracker opens with the button at the top left; the ⋯ menu at the top right has New note, Today, Export PDF and Settings.
+
+Notes are plain Markdown files in the app's Documents folder (Files app → On My iPhone → Journaling).
+
+In-app purchases: Settings → Journaling Plus sells three one-time extras, "Sync with iCloud", "Reminders & daily questions" and "App lock". Writing and every other feature are free. Sync moves the notes to the app's iCloud Drive folder (iCloud Drive › Journaling); test it with an Apple Account signed in to iCloud with iCloud Drive on. The lock uses Face ID, Touch ID or the device passcode; it does not encrypt the files. Purchases can be restored from the same screen.
+```
 3. Screenshots, in `appstore/screenshots-ios/`:
    - iPhone 6.9" (1320 × 2868): `iphone/en` and `iphone/fr`, in order 1 → 5.
    - iPad 13" (2064 × 2752): `ipad/en` and `ipad/fr`, in order 1 → 5.
+   - App preview, iPhone 6.9" (optional, 886 × 1920, about 22 s): `appstore/preview/iphone-en.mp4` and `iphone-fr.mp4`. Recorded from the app itself.
 4. In-app purchases: nothing to create, the products already belong to the app. Attach all three (Sync, Reminders, Lock) to the first iOS version, like on the Mac.
 5. App Privacy: unchanged (no data collected).
 6. Build: in Xcode, pick the `Journal iOS` scheme and **Any iOS Device (arm64)**, set your Team under target Journal iOS → Signing & Capabilities, then Product → Archive → Distribute App → App Store Connect → Upload.
-7. Review notes: add "Notes are stored in the app's Documents folder. The lock uses Face ID or the device passcode."
 
 Before submitting, test on a real iPhone: a sandbox purchase (Settings → Developer → Sandbox Apple Account), the Face ID lock, and a reminder notification.

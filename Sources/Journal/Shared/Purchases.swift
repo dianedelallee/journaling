@@ -62,6 +62,14 @@ final class Purchases: ObservableObject {
 
     func owns(_ feature: PlusFeature) -> Bool { owned.contains(feature) }
 
+    /// The App Store price; `JOURNAL_PRICES=CHF 5.00,CHF 2.00,CHF 2.00` (sync, reminders, lock) stands in for renders.
+    func price(_ feature: PlusFeature) -> String? {
+        if let product = products[feature] { return product.displayPrice }
+        guard let list = ProcessInfo.processInfo.environment["JOURNAL_PRICES"]?.split(separator: ","),
+              let index = PlusFeature.onSale.firstIndex(of: feature), index < list.count else { return nil }
+        return String(list[index])
+    }
+
     func loadProducts() async {
         guard override == nil else { return }
         print("[Plus] loading products", PlusFeature.onSale.map(\.productID))

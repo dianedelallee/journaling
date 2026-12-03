@@ -112,14 +112,14 @@ struct PlusCard<Extra: View>: View {
                 ProgressView().controlSize(.small)
             } else {
                 Button { Task { await purchases.buy(feature) } } label: {
-                    Text(purchases.products[feature]?.displayPrice ?? "—")
+                    Text(purchases.price(feature) ?? "—")
                         .font(sans(12, bold: true))
                         .foregroundStyle(paperColor)
                         .padding(.horizontal, 12).padding(.vertical, 5)
                         .background(ink, in: Capsule())
                 }
                 .buttonStyle(.plain)
-                .disabled(purchases.products[feature] == nil)
+                .disabled(purchases.price(feature) == nil)
             }
         }
         .padding(14)
