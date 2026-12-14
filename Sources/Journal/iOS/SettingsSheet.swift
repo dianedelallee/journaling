@@ -20,6 +20,12 @@ struct SettingsSheet: View {
                                 FontTile(font: font, selected: store.writingFont == font) { store.writingFont = font }
                             }
                         }
+                        label(L10n.t(.textSize)).padding(.top, 14)
+                        HStack(spacing: 10) {
+                            ForEach(TextSize.allCases) { size in
+                                SizeTile(size: size, font: store.writingFont, selected: store.textSize == size) { store.textSize = size }
+                            }
+                        }
                         label(L10n.t(.appearance)).padding(.top, 14)
                         HStack(spacing: 10) {
                             ForEach(Appearance.allCases) { choice in

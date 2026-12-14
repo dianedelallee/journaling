@@ -65,6 +65,14 @@ final class Store: ObservableObject {
             revision += 1
         }
     }
+    @Published var textSize = TextSize(rawValue: UserDefaults.standard.string(forKey: "textSize") ?? "") ?? .small {
+        didSet {
+            UserDefaults.standard.set(textSize.rawValue, forKey: "textSize")
+            Theme.textSize = textSize
+            body = Markup.parse(Markup.serialize(body))
+            revision += 1
+        }
+    }
     @Published var tag1 = "" { didSet { scheduleSave() } }
     @Published var tag2 = "" { didSet { scheduleSave() } }
     /// Bumped whenever another page is loaded, so the text view replaces its content.
@@ -142,6 +150,7 @@ final class Store: ObservableObject {
     init() {
         L10n.current = language
         Theme.writingFont = writingFont
+        Theme.textSize = textSize
         Store.shared = self
         if CloudSync.wasEnabled {
             // Never fall back to the local folder while sync is on: CloudSync confirms or reports a problem.

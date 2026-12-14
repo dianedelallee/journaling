@@ -280,3 +280,19 @@ In-app purchases: Settings → Journaling Plus sells three one-time extras, "Syn
 6. Build: in Xcode, pick the `Journal iOS` scheme and **Any iOS Device (arm64)**, set your Team under target Journal iOS → Signing & Capabilities, then Product → Archive → Distribute App → App Store Connect → Upload.
 
 Before submitting, test on a real iPhone: a sandbox purchase (Settings → Developer → Sandbox Apple Account), the Face ID lock, and a reminder notification.
+
+## 9. Version 1.1 (build 3)
+
+In App Store Connect: on the app page, next to the platform (macOS App, then iOS App), click **+** and enter **1.1**. Screenshots, description and keywords are copied from 1.0. Fill in "What's New", pick build **1.1 (3)**, then Add for Review.
+
+### What's New in This Version
+
+EN:
+```
+Choose the size of your text: small, medium or large, in Settings → Writing. The dot grid follows, so your lines stay neatly on the page.
+```
+
+FR:
+```
+Choisissez la taille du texte : petite, moyenne ou grande, dans Réglages → Écriture. La grille de points suit, pour que vos lignes restent bien alignées.
+```

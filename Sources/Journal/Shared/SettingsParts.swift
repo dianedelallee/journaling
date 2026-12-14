@@ -26,6 +26,30 @@ struct FontTile: View {
     }
 }
 
+/// "Aa" at one of the text sizes, in the chosen font.
+struct SizeTile: View {
+    let size: TextSize
+    let font: WritingFont
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                Text("Aa").font(Font(font.font(size.bodySize * 1.5) as CTFont)).foregroundStyle(ink)
+                    .frame(maxWidth: .infinity, minHeight: 66)
+                    .background(DotGrid().opacity(0.6))
+                    .background(paperColor)
+                    .overlay(Rectangle().stroke(selected ? ink : rule, lineWidth: selected ? 1.5 : hairline))
+                Text(size.label).font(sans(12)).foregroundStyle(ink)
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 /// A tiny page in day, night or half-and-half (system) colors.
 struct AppearanceTile: View {
     let appearance: Appearance

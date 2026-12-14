@@ -83,6 +83,13 @@ final class DottedTextView: UITextView {
         placeholderLabel.frame = CGRect(x: textContainerInset.left, y: textContainerInset.top, width: width, height: size.height)
     }
 
+    /// After a text size change: dots at the new spacing, question at the new size.
+    func restyle() {
+        dots.setNeedsDisplay()
+        let current = placeholder
+        placeholder = current
+    }
+
     func updatePlaceholder() {
         placeholderLabel.isHidden = placeholder == nil || !text.isEmpty
     }
@@ -191,7 +198,7 @@ struct PaperTextView: UIViewRepresentable {
             revision = store.revision
             tv.attributedText = store.body
             tv.typingAttributes = Theme.attributes()
-            tv.updatePlaceholder()
+            tv.restyle()
             tv.setNeedsLayout()
         }
 

@@ -251,6 +251,7 @@ struct PaperTextView: NSViewRepresentable {
             revision = store.revision
             tv.textStorage?.setAttributedString(store.body)
             tv.typingAttributes = Theme.attributes()
+            tv.needsDisplay = true
             tv.setSelectedRange(NSRange(location: tv.string.utf16.count, length: 0))
             tv.undoManager?.removeAllActions()
             DispatchQueue.main.async { tv.window?.makeFirstResponder(tv) }

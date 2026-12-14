@@ -146,7 +146,7 @@ struct TrackerPage: View {
 struct DotGrid: View {
     var body: some View {
         Canvas { context, size in
-            let step = Theme.lineHeight
+            let step = Theme.gridStep
             var y = step / 2
             while y < size.height {
                 var x = step / 2

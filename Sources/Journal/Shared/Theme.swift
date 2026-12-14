@@ -14,8 +14,13 @@ enum Theme {
     /// The font notes are written in; set by the store from Settings.
     nonisolated(unsafe) static var writingFont: WritingFont = .modern
 
-    static let lineHeight: CGFloat = 24
-    static let bodySize: CGFloat = 14
+    /// The size notes are written at; set by the store from Settings.
+    nonisolated(unsafe) static var textSize: TextSize = .small
+
+    static var lineHeight: CGFloat { textSize.lineHeight }
+    static var bodySize: CGFloat { textSize.bodySize }
+    /// Dot grid behind pages that hold no text (tracker, welcome, tiles): never changes with the text size.
+    static let gridStep: CGFloat = 24
 
     static func sans(_ size: CGFloat, bold: Bool = false) -> PlatformFont {
         let name = bold ? "HelveticaNeue-Bold" : "HelveticaNeue"
@@ -93,6 +98,37 @@ let hairline: CGFloat = 0.75
 
 func sans(_ size: CGFloat, bold: Bool = false) -> Font {
     .custom(bold ? "HelveticaNeue-Bold" : "HelveticaNeue", size: size)
+}
+
+/// How large notes are written. The line height grows with it, so the text stays on the dot grid.
+enum TextSize: String, CaseIterable, Identifiable {
+    case small, medium, large
+
+    var id: String { rawValue }
+
+    var bodySize: CGFloat {
+        switch self {
+        case .small: 14
+        case .medium: 16
+        case .large: 18
+        }
+    }
+
+    var lineHeight: CGFloat {
+        switch self {
+        case .small: 24
+        case .medium: 27
+        case .large: 30
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .small: L10n.t(.sizeSmall)
+        case .medium: L10n.t(.sizeMedium)
+        case .large: L10n.t(.sizeLarge)
+        }
+    }
 }
 
 /// Fonts for the notes. All ship with macOS and iOS.

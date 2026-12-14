@@ -35,7 +35,7 @@ enum L10n {
         case noteCount, notesCount
         case exportPDF
         case appearance, appearanceSystem, appearanceLight, appearanceDark
-        case writing, font, fontModern, fontHandwriting, fontTypewriter, fontSample
+        case writing, font, fontModern, fontHandwriting, fontTypewriter, fontSample, textSize, sizeSmall, sizeMedium, sizeLarge
         case plusTitle, plusSubtitle, remindersTitle, remindersInfo, reminderTime, reminderTitle, notificationsOff
         case lockTitle, lockInfo, lockReason, unlockReason, lockedTitle, unlock, restorePurchases, purchased, general
         case settings, done, notesOnDevice
@@ -92,6 +92,10 @@ enum L10n {
         .fontModern: [.en: "Modern", .fr: "Moderne", .de: "Modern", .it: "Moderno", .es: "Moderna", .pt: "Moderna", .ja: "モダン", .zh: "现代"],
         .fontHandwriting: [.en: "Handwriting", .fr: "Manuscrite", .de: "Handschrift", .it: "A mano", .es: "Manuscrita", .pt: "Manuscrita", .ja: "手書き", .zh: "手写"],
         .fontTypewriter: [.en: "Typewriter", .fr: "Machine à écrire", .de: "Schreibmaschine", .it: "Macchina da scrivere", .es: "Máquina de escribir", .pt: "Máquina de escrever", .ja: "タイプライター", .zh: "打字机"],
+        .textSize: [.en: "Text size", .fr: "Taille du texte", .de: "Textgröße", .it: "Dimensione del testo", .es: "Tamaño del texto", .pt: "Tamanho do texto", .ja: "文字の大きさ", .zh: "文字大小"],
+        .sizeSmall: [.en: "Small", .fr: "Petite", .de: "Klein", .it: "Piccola", .es: "Pequeño", .pt: "Pequeno", .ja: "小", .zh: "小"],
+        .sizeMedium: [.en: "Medium", .fr: "Moyenne", .de: "Mittel", .it: "Media", .es: "Mediano", .pt: "Médio", .ja: "中", .zh: "中"],
+        .sizeLarge: [.en: "Large", .fr: "Grande", .de: "Groß", .it: "Grande", .es: "Grande", .pt: "Grande", .ja: "大", .zh: "大"],
         .fontSample: [.en: "A quiet page for every day.", .fr: "Une page sereine chaque jour.", .de: "Eine ruhige Seite für jeden Tag.", .it: "Una pagina tranquilla per ogni giorno.", .es: "Una página tranquila para cada día.", .pt: "Uma página tranquila para cada dia.", .ja: "毎日のための静かなページ。", .zh: "每一天的一页宁静。"],
         .plusTitle: [.en: "Journaling Plus", .fr: "Journaling Plus", .de: "Journaling Plus", .it: "Journaling Plus", .es: "Journaling Plus", .pt: "Journaling Plus", .ja: "Journaling Plus", .zh: "Journaling Plus"],
         .plusSubtitle: [.en: "One-time purchases, no subscription. Writing stays free.", .fr: "Achats uniques, sans abonnement. Écrire reste gratuit.", .de: "Einmalkäufe, kein Abo. Schreiben bleibt kostenlos.", .it: "Acquisti singoli, nessun abbonamento. Scrivere resta gratis.", .es: "Compras únicas, sin suscripción. Escribir sigue siendo gratis.", .pt: "Compras únicas, sem assinatura. Escrever continua gratuito.", .ja: "買い切り、サブスクなし。書くことは無料のまま。", .zh: "一次性购买，无需订阅。书写始终免费。"],
